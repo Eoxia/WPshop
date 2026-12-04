@@ -116,7 +116,7 @@ class Request_Util extends Singleton_Util {
 		if ( ! is_wp_error( $request ) ) {
 			if ( 200 === $request['response']['code'] ) {
 				$body_str = wp_remote_retrieve_body($request);
-				$is_assoc = ( strpos( $end_point, 'documents?modulepart=product' ) !== false );
+				$is_assoc = ( strpos( $end_point, 'documents?modulepart=product' ) !== false || strpos( $end_point, 'doliwpshop/getProductFiles' ) !== false );
 				$decoded  = json_decode( $body_str, $is_assoc );
 				
 				if ( json_last_error() !== JSON_ERROR_NONE ) {

@@ -108,26 +108,102 @@ class Doli_Products extends Singleton_Util {
 			return $wp_product;
 	}
 
-	public function update_post_image( $post_id, $doli_id ) {
-		$files = Request_Util::get('documents?modulepart=product&id=' . $doli_id);
-		
-		if (empty($files) || !is_array($files)) {
-			return;
+	/**
+	 * Files of a Dolibarr product or service, in the Dolibarr order.
+	 *
+	 * Uses doliwpshop/getProductFiles, which also reads the old photos folder (PRODUCT_USE_OLD_PATH_FOR_PHOTO)
+	 * when the ref folder is empty; the core documents API never reads it. Falls back to the core API when
+	 * doliwpshop is too old to have this route. Every entry has "filename" and "level1name".
+	 *
+	 * @since 2.6.3
+	 *
+	 * @param int $doli_id Dolibarr product ID.
+	 *
+	 * @return array[] Files (empty when none or on error).
+	 */
+	public function get_product_files( $doli_id ) {
+		$files = Request_Util::get( 'doliwpshop/getProductFiles?doli_id=' . (int) $doli_id );
+
+		if ( false === $files ) {
+			// Older doliwpshop (route missing): core API, which only reads the ref folder.
+			$files = Request_Util::get( 'documents?modulepart=product&id=' . (int) $doli_id );
 		}
 
-		$file = null;
-		foreach ( $files as $f ) {
-			if ( isset( $f['filename'] ) && preg_match( '/\.(jpg|jpeg|png|gif|webp)$/i', $f['filename'] ) ) {
-				$file = $f;
-				break;
+		if ( empty( $files ) || ! is_array( $files ) ) {
+			return array();
+		}
+
+		$list = array();
+		foreach ( $files as $file ) {
+			$file = (array) $file;
+			// The core API only sets "filename" on files indexed in the ECM table.
+			if ( empty( $file['filename'] ) && ! empty( $file['name'] ) ) {
+				$file['filename'] = $file['name'];
+			}
+			if ( ! empty( $file['filename'] ) ) {
+				$list[] = $file;
 			}
 		}
+
+		return $list;
+	}
+
+	/**
+	 * First image of a Dolibarr product or service, the one the shop uses as featured image.
+	 *
+	 * @since 2.6.3
+	 *
+	 * @param int $doli_id Dolibarr product ID.
+	 *
+	 * @return array|null File entry (see get_product_files) or null.
+	 */
+	public function get_product_image( $doli_id ) {
+		foreach ( $this->get_product_files( $doli_id ) as $file ) {
+			if ( preg_match( '/\.(jpg|jpeg|png|gif|webp)$/i', $file['filename'] ) ) {
+				return $file;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Downloads a file of a Dolibarr product (entry from get_product_files).
+	 *
+	 * @since 2.6.3
+	 *
+	 * @param int   $doli_id Dolibarr product ID.
+	 * @param array $file    File entry.
+	 *
+	 * @return string|false File content, false on error.
+	 */
+	public function download_product_file( $doli_id, $file ) {
+		$result = Request_Util::get( 'doliwpshop/downloadProductFile?' . http_build_query( array(
+			'doli_id'  => (int) $doli_id,
+			'filename' => $file['filename'],
+		) ) );
+
+		if ( empty( $result->content ) && ! empty( $file['level1name'] ) ) {
+			// Older doliwpshop: core API, ref folder only.
+			$result = Request_Util::get( 'documents/download?modulepart=product&original_file=' . rawurlencode( $file['level1name'] . '/' . $file['filename'] ) );
+		}
+
+		if ( empty( $result->content ) ) {
+			return false;
+		}
+
+		$content = base64_decode( $result->content, true );
+
+		return ( false === $content || '' === $content ) ? false : $content;
+	}
+
+	public function update_post_image( $post_id, $doli_id ) {
+		$file = $this->get_product_image( $doli_id );
 
 		if ( empty( $file ) ) {
 			return;
 		}
 
-		$level1 = $file['level1name'];
 		$filename = $file['filename'];
 
 		// Check if an attachment with this filename already exists for this post
@@ -154,9 +230,12 @@ class Doli_Products extends Singleton_Util {
 			return;
 		}
 
-		$filepath = rawurlencode($level1 . '/' . $filename);
+		$content = $this->download_product_file( $doli_id, $file );
 
-		$image = Request_Util::get('documents/download?modulepart=product' . '&original_file=' . $filepath);
+		// Nothing downloaded: no empty file, no broken attachment.
+		if ( false === $content ) {
+			return;
+		}
 
 		// Prépare le nom du fichier
 		$filename = basename(parse_url($filename, PHP_URL_PATH));
@@ -173,7 +252,7 @@ class Doli_Products extends Singleton_Util {
 
 		// Écrit le fichier localement
 		$file_path = $custom_dir . '/' . $filename;
-		file_put_contents($file_path, base64_decode($image->content));
+		file_put_contents($file_path, $content);
 		// URL de l'image
 		$file_url = $upload_dir['baseurl'] . $custom_subdir . '/' . $filename;
 
