@@ -836,16 +836,11 @@ class Mcp_Catalog {
 	 * @return string[]|\WP_Error File names.
 	 */
 	public static function get_doli_product_images( $doli_id ) {
-		$files = self::doli_list( 'documents?modulepart=product&id=' . (int) $doli_id );
-		if ( is_wp_error( $files ) ) {
-			return $files;
-		}
-
+		// Same lookup as the sync, old photos folder (PRODUCT_USE_OLD_PATH_FOR_PHOTO) included.
 		$images = array();
-		foreach ( (array) $files as $file ) {
-			$name = is_array( $file ) ? ( $file['name'] ?? '' ) : ( $file->name ?? '' );
-			if ( preg_match( '/\.(jpe?g|png|gif|webp)$/i', (string) $name ) ) {
-				$images[] = (string) $name;
+		foreach ( \wpshop\Doli_Products::g()->get_product_files( $doli_id ) as $file ) {
+			if ( preg_match( '/\.(jpe?g|png|gif|webp)$/i', (string) $file['filename'] ) ) {
+				$images[] = (string) $file['filename'];
 			}
 		}
 

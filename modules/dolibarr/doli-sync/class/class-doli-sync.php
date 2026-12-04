@@ -619,17 +619,9 @@ class Doli_Sync extends Singleton_Util {
 			// Image check
 			$img_ok = true;
 			$current_thumbnail_id = get_post_thumbnail_id($id);
-			$files = Request_Util::get('documents?modulepart=product&id=' . $external_id);
-			
-			$doli_filename = '';
-			if ( ! empty( $files ) && is_array( $files ) ) {
-				foreach ( $files as $f ) {
-					if ( isset( $f['filename'] ) && preg_match( '/\.(jpg|jpeg|png|gif|webp)$/i', $f['filename'] ) ) {
-						$doli_filename = $f['filename'];
-						break;
-					}
-				}
-			}
+			// Same lookup as the sync (Doli_Products::update_post_image), old photos folder included.
+			$doli_image    = Doli_Products::g()->get_product_image( $external_id );
+			$doli_filename = ! empty( $doli_image ) ? $doli_image['filename'] : '';
 			
 			if ( ! empty( $doli_filename ) ) {
 				$existing_attachment = get_posts( array(
