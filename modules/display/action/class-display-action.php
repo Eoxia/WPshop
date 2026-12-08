@@ -46,6 +46,7 @@ class Display_Action {
 		// Both modes.
 		add_filter( 'render_block_wpshop/checkout-block', array( $this, 'checkout_legacy_steps' ), 10, 1 );
 		add_action( 'template_redirect', array( $this, 'redirect_guest_from_my_account' ) );
+		add_action( 'template_redirect', array( $this, 'redirect_to_shop_page' ), 1 );
 
 		// Settings.
 		add_action( 'admin_post_wps_update_display_mode', array( $this, 'callback_update_display_mode' ) );
@@ -321,6 +322,37 @@ class Display_Action {
 		Checkout_Shortcode::g()->callback_checkout( array() );
 
 		return ob_get_clean();
+	}
+
+	/**
+	 * Fixed address of a shop page, used by Dolibarr after an online payment:
+	 * ?wps_page=my-account sends to the current permalink of the page chosen in the
+	 * WPshop settings, so the link stays right if the page or its slug changes.
+	 * Only known keys, only to pages of this site.
+	 *
+	 * @since 2.7.0
+	 */
+	public function redirect_to_shop_page() {
+		if ( empty( $_GET['wps_page'] ) || ! is_string( $_GET['wps_page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+
+		$pages = array(
+			'my-account' => 'my_account_id',
+		);
+		$key   = sanitize_key( wp_unslash( $_GET['wps_page'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		if ( ! isset( $pages[ $key ] ) ) {
+			return;
+		}
+
+		$page_ids = get_option( 'wps_page_ids', Pages::g()->default_options );
+		$page_id  = ! empty( $page_ids[ $pages[ $key ] ] ) ? (int) $page_ids[ $pages[ $key ] ] : 0;
+		$url      = ( $page_id && 'publish' === get_post_status( $page_id ) ) ? get_permalink( $page_id ) : '';
+
+		nocache_headers();
+		wp_safe_redirect( $url ? $url : home_url( '/' ) );
+		exit;
 	}
 
 	/**
