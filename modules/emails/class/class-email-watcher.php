@@ -202,9 +202,8 @@ class Email_Watcher extends Singleton_Util {
 
 			// 2: shipment in progress, 3: delivered (closed).
 			if ( $statut >= 2 && empty( $entry['sent']['customer_delivered_order'] ) ) {
-				$this->send( 'customer_delivered_order', $doli_order, array(
-					'tracking_url' => Email_Order::g()->get_tracking_url( $doli_order ),
-				) );
+				// Tracking number and URL of the Dolibarr shipment.
+				$this->send( 'customer_delivered_order', $doli_order, Email_Order::g()->get_tracking( $doli_order ) );
 			}
 		}
 

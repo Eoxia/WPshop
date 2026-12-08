@@ -481,8 +481,9 @@ class Emails extends Singleton_Util {
 			'{order_total}'         => array( __( 'Order total incl. tax', 'wpshop' ), 'order' ),
 			'{order_status}'        => array( __( 'Order status', 'wpshop' ), 'order' ),
 			'{order_details}'       => array( __( 'Order details: products, totals, address (added at the end when it is missing)', 'wpshop' ), 'order' ),
-			'{tracking_url}'        => array( __( 'Address of the parcel tracking', 'wpshop' ), 'order' ),
-			'{tracking_link}'       => array( __( 'Button "Track my parcel" (nothing without tracking)', 'wpshop' ), 'order' ),
+			'{tracking_number}'     => array( __( 'Tracking number of the Dolibarr shipment', 'wpshop' ), 'order' ),
+			'{tracking_url}'        => array( __( 'Tracking address (carrier of the Dolibarr shipment)', 'wpshop' ), 'order' ),
+			'{tracking_link}'       => array( __( 'Button "Track my parcel", or the tracking number when the carrier has no tracking address (nothing without tracking)', 'wpshop' ), 'order' ),
 			'{invoice_number}'      => array( __( 'Invoice number', 'wpshop' ), 'order' ),
 			'{order_admin_link}'    => array( __( 'Link to the order in Dolibarr (shop emails)', 'wpshop' ), 'order' ),
 			'{set_password_link}'   => array( __( 'Button "Choose my password" (account created at checkout)', 'wpshop' ), 'account' ),
@@ -828,6 +829,7 @@ class Emails extends Singleton_Util {
 			'{order_total}'         => $order ? $order['total_ttc_formatted'] : '',
 			'{order_status}'        => $order ? $order['status_text'] : '',
 			'{tracking_url}'        => $context['tracking_url'],
+			'{tracking_number}'     => $context['tracking_number'],
 			'{invoice_number}'      => $context['invoice_ref'],
 			'{reset_password_url}'  => $context['reset_password_url'],
 		);
@@ -836,7 +838,7 @@ class Emails extends Singleton_Util {
 			return array_merge( $text, array(
 				'{account_link}'        => $context['account_url'],
 				'{order_details}'       => '',
-				'{tracking_link}'       => $context['tracking_url'],
+				'{tracking_link}'       => '' !== $context['tracking_url'] ? $context['tracking_url'] : $context['tracking_number'],
 				'{order_admin_link}'    => $order ? $order['admin_url'] : '',
 				'{reset_password_link}' => $context['reset_password_url'],
 				'{set_password_link}'   => $context['set_password_url'],
@@ -856,7 +858,15 @@ class Emails extends Singleton_Util {
 
 		$values['{account_link}']        = '<a href="' . esc_url( $context['account_url'] ) . '" style="color:' . esc_attr( $color ) . ';">' . esc_html__( 'your customer account', 'wpshop' ) . '</a>';
 		$values['{order_details}']       = $this->render_order_details( $context );
-		$values['{tracking_link}']       = '' !== $context['tracking_url'] ? $this->button( $context['tracking_url'], __( 'Track my parcel', 'wpshop' ), $color ) : '';
+		$values['{tracking_link}']       = '';
+
+		if ( '' !== $context['tracking_url'] ) {
+			$values['{tracking_link}'] = $this->button( $context['tracking_url'], __( 'Track my parcel', 'wpshop' ), $color );
+		} elseif ( '' !== $context['tracking_number'] ) {
+			// Carrier without tracking address in Dolibarr: the customer tracks the parcel with the number.
+			/* translators: %s: parcel tracking number. */
+			$values['{tracking_link}'] = '<p>' . sprintf( esc_html__( 'Parcel tracking number: %s', 'wpshop' ), '<strong>' . esc_html( $context['tracking_number'] ) . '</strong>' ) . '</p>';
+		}
 		$values['{reset_password_link}'] = '' !== $context['reset_password_url'] ? $this->button( $context['reset_password_url'], __( 'Choose a new password', 'wpshop' ), $color ) : '';
 		$values['{set_password_link}']   = '' !== $context['set_password_url'] ? $this->button( $context['set_password_url'], __( 'Choose my password', 'wpshop' ), $color ) : '';
 		$values['{order_admin_link}']    = ( $order && $order['admin_url'] ) ? '<a href="' . esc_url( $order['admin_url'] ) . '" style="color:' . esc_attr( $color ) . ';">' . esc_html( $order['ref'] ) . '</a>' : '';
@@ -1097,6 +1107,19 @@ class Emails extends Singleton_Util {
 	 */
 	public function get_test_url( $key, $redirect ) {
 		return wp_nonce_url( admin_url( 'admin-post.php?action=wps_email_test&email=' . rawurlencode( $key ) . '&redirect=' . rawurlencode( $redirect ) ), 'wps_email_test' );
+	}
+
+	/**
+	 * Address proposed for the test emails: the last one used, else the current user's.
+	 *
+	 * @since 2.7.0
+	 *
+	 * @return string
+	 */
+	public function get_test_address() {
+		$last = get_user_meta( get_current_user_id(), 'wps_email_test_to', true );
+
+		return is_email( $last ) ? $last : wp_get_current_user()->user_email;
 	}
 
 	/**

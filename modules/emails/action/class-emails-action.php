@@ -237,12 +237,21 @@ class Emails_Action {
 		$key      = isset( $_GET['email'] ) ? sanitize_key( wp_unslash( $_GET['email'] ) ) : '';
 		$redirect = isset( $_GET['redirect'] ) ? esc_url_raw( wp_unslash( $_GET['redirect'] ) ) : '';
 		$redirect = $redirect ? $redirect : Emails::g()->get_settings_url();
-		$to       = wp_get_current_user()->user_email;
+		$to       = isset( $_GET['to'] ) ? sanitize_email( wp_unslash( $_GET['to'] ) ) : wp_get_current_user()->user_email;
 
 		if ( ! Emails::g()->get_definition( $key ) ) {
 			wp_safe_redirect( $redirect );
 			exit;
 		}
+
+		if ( ! is_email( $to ) ) {
+			$this->set_notice( __( 'The test e-mail could not be sent: invalid e-mail address.', 'wpshop' ), 'error' );
+			wp_safe_redirect( $redirect );
+			exit;
+		}
+
+		// Proposed again for the next test.
+		update_user_meta( get_current_user_id(), 'wps_email_test_to', $to );
 
 		$sent = Emails::g()->send( $key, Email_Context::g()->get_sample(), array(
 			'to'   => $to,
@@ -411,7 +420,7 @@ class Emails_Action {
 		$data = array();
 
 		if ( 'customer_delivered_order' === $key ) {
-			$data['tracking_url'] = Email_Order::g()->get_tracking_url( $doli_order );
+			$data = Email_Order::g()->get_tracking( $doli_order );
 		}
 
 		// Sent by hand: also when the email is disabled for the automatic sending.

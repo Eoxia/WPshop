@@ -40,10 +40,7 @@ defined( 'ABSPATH' ) || exit;
 
 	<h2><?php esc_html_e( 'E-mails of the shop', 'wpshop' ); ?></h2>
 	<p class="description">
-		<?php
-		/* translators: %s: email address. */
-		echo esc_html( sprintf( __( 'Click an e-mail to edit its subject and text. The tests are sent to %s with a sample order.', 'wpshop' ), $test_to ) );
-		?>
+		<?php esc_html_e( 'Click an e-mail to edit its subject and text. The preview and the tests use a sample order.', 'wpshop' ); ?>
 	</p>
 
 	<table class="widefat striped" style="margin-top:12px;">
@@ -97,12 +94,14 @@ defined( 'ABSPATH' ) || exit;
 							<a href="<?php echo esc_url( $wps_edit_url ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'wpshop' ); ?></a>
 						<?php endif; ?>
 						<a href="<?php echo esc_url( Emails::g()->get_preview_url( $wps_key ) ); ?>" target="_blank" class="button button-small"><?php esc_html_e( 'Preview the e-mail', 'wpshop' ); ?></a>
-						<a href="<?php echo esc_url( Emails::g()->get_test_url( $wps_key, Emails::g()->get_settings_url() ) ); ?>" class="button button-small"><?php esc_html_e( 'Send a test', 'wpshop' ); ?></a>
+						<button type="button" class="button button-small wps-email-test" data-url="<?php echo esc_url( Emails::g()->get_test_url( $wps_key, Emails::g()->get_settings_url() ) ); ?>" data-label="<?php echo esc_attr( $wps_definition['label'] ); ?>"><?php esc_html_e( 'Send a test', 'wpshop' ); ?></button>
 					</td>
 				</tr>
 			<?php endforeach; ?>
 		</tbody>
 	</table>
+
+	<?php submit_button( null, 'primary', 'submit-emails', true, array( 'id' => 'submit-emails' ) ); ?>
 
 	<h2 style="margin-top:32px;"><?php esc_html_e( 'Sender and layout', 'wpshop' ); ?></h2>
 
@@ -152,6 +151,8 @@ defined( 'ABSPATH' ) || exit;
 
 	<?php submit_button(); ?>
 </form>
+
+<?php \eoxia\View_Util::exec( 'wpshop', 'emails', 'admin/test-dialog', array( 'test_to' => $test_to ) ); ?>
 
 <script>
 ( function () {

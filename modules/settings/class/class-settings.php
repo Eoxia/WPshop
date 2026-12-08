@@ -130,7 +130,7 @@ class Settings extends Singleton_Util {
 			'shop_email'  => Emails::g()->get_shop_email(),
 			'color'       => Emails::g()->get_color(),
 			'logo_url'    => Emails::g()->get_logo_url(),
-			'test_to'     => wp_get_current_user()->user_email,
+			'test_to'     => Emails::g()->get_test_address(),
 		) );
 	}
 

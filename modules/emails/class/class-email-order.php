@@ -312,7 +312,61 @@ class Email_Order extends Singleton_Util {
 	}
 
 	/**
-	 * Parcel tracking of an order: tracking URL of its most recent validated Dolibarr shipment.
+	 * Parcel tracking of an order, from its most recent Dolibarr shipment (Expéditions module):
+	 * the "Tracking number" of the shipment, and its tracking URL, built by Dolibarr from the
+	 * carrier ("Shipping method", dictionary of the shipping methods: URL with {TRACKID}).
+	 *
+	 * @since 2.7.0
+	 *
+	 * @param \stdClass $doli_order Dolibarr order.
+	 *
+	 * @return array {
+	 *     @type string $tracking_url    Tracking page, '' when the carrier has no tracking URL.
+	 *     @type string $tracking_number Tracking number, '' when not filled in.
+	 * }
+	 */
+	public function get_tracking( $doli_order ) {
+		foreach ( $this->get_linked_ids( $doli_order, 'shipping' ) as $shipment_id ) {
+			$shipment = Request_Util::get( 'shipments/' . $shipment_id );
+
+			if ( ! is_object( $shipment ) || empty( $shipment->id ) ) {
+				continue;
+			}
+
+			$number = ! empty( $shipment->tracking_number ) ? trim( wp_strip_all_tags( (string) $shipment->tracking_number ) ) : '';
+			$url    = '';
+
+			// Dolibarr returns an HTML link when the carrier has a tracking URL, else the number.
+			if ( ! empty( $shipment->tracking_url ) ) {
+				if ( preg_match( '#href=["\']([^"\']+)#i', $shipment->tracking_url, $matches ) ) {
+					$url = html_entity_decode( $matches[1] );
+				} elseif ( wp_http_validate_url( $shipment->tracking_url ) ) {
+					$url = $shipment->tracking_url;
+				}
+			}
+
+			// Some shops paste the full tracking address in the number field.
+			if ( ! $url && wp_http_validate_url( $number ) ) {
+				$url    = $number;
+				$number = '';
+			}
+
+			if ( $url || $number ) {
+				return array(
+					'tracking_url'    => $url ? esc_url_raw( $url ) : '',
+					'tracking_number' => $number,
+				);
+			}
+		}
+
+		return array(
+			'tracking_url'    => '',
+			'tracking_number' => '',
+		);
+	}
+
+	/**
+	 * Tracking URL of an order (see get_tracking()).
 	 *
 	 * @since 2.7.0
 	 *
@@ -321,30 +375,7 @@ class Email_Order extends Singleton_Util {
 	 * @return string
 	 */
 	public function get_tracking_url( $doli_order ) {
-		foreach ( $this->get_linked_ids( $doli_order, 'shipping' ) as $shipment_id ) {
-			$shipment = Request_Util::get( 'shipments/' . $shipment_id );
-
-			if ( ! is_object( $shipment ) || empty( $shipment->id ) ) {
-				continue;
-			}
-
-			// Dolibarr builds tracking_url from the carrier and the number; it may be an HTML link.
-			if ( ! empty( $shipment->tracking_url ) ) {
-				if ( preg_match( '#href=["\']([^"\']+)#i', $shipment->tracking_url, $matches ) ) {
-					return esc_url_raw( html_entity_decode( $matches[1] ) );
-				}
-
-				if ( wp_http_validate_url( $shipment->tracking_url ) ) {
-					return esc_url_raw( $shipment->tracking_url );
-				}
-			}
-
-			if ( ! empty( $shipment->tracking_number ) && wp_http_validate_url( $shipment->tracking_number ) ) {
-				return esc_url_raw( $shipment->tracking_number );
-			}
-		}
-
-		return '';
+		return $this->get_tracking( $doli_order )['tracking_url'];
 	}
 }
 

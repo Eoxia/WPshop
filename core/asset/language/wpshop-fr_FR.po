@@ -3435,3 +3435,27 @@ msgstr "Envoi de la facture"
 
 msgid "Preview the e-mail"
 msgstr "Aperçu"
+
+msgid "Tracking number of the Dolibarr shipment"
+msgstr "Numéro de suivi de l'expédition Dolibarr"
+
+msgid "Tracking address (carrier of the Dolibarr shipment)"
+msgstr "Adresse de suivi (transporteur de l'expédition Dolibarr)"
+
+msgid "Button \"Track my parcel\", or the tracking number when the carrier has no tracking address (nothing without tracking)"
+msgstr "Bouton « Suivre mon colis », ou le numéro de suivi si le transporteur n'a pas d'adresse de suivi (rien sans suivi)"
+
+msgid "Parcel tracking number: %s"
+msgstr "Numéro de suivi du colis : %s"
+
+msgid "The test e-mail could not be sent: invalid e-mail address."
+msgstr "L'e-mail de test n'a pas pu être envoyé : adresse e-mail invalide."
+
+msgid "Send the test to"
+msgstr "Envoyer le test à"
+
+msgid "The test uses a sample order; its subject starts with [Test]."
+msgstr "Le test utilise une commande d'exemple ; son objet commence par [Test]."
+
+msgid "Click an e-mail to edit its subject and text. The preview and the tests use a sample order."
+msgstr "Cliquez sur un e-mail pour modifier son objet et son texte. L'aperçu et les tests utilisent une commande d'exemple."

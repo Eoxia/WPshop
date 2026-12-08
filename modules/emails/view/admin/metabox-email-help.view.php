@@ -37,5 +37,7 @@ defined( 'ABSPATH' ) || exit;
 <p class="description"><?php esc_html_e( 'Save your changes before the preview or the test.', 'wpshop' ); ?></p>
 <p>
 	<a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" class="button"><?php esc_html_e( 'Preview the e-mail', 'wpshop' ); ?></a>
-	<a href="<?php echo esc_url( $test_url ); ?>" class="button"><?php esc_html_e( 'Send me a test', 'wpshop' ); ?></a>
+	<button type="button" class="button wps-email-test" data-url="<?php echo esc_url( $test_url ); ?>" data-label="<?php echo esc_attr( $definition['label'] ); ?>"><?php esc_html_e( 'Send a test', 'wpshop' ); ?></button>
 </p>
+
+<?php \eoxia\View_Util::exec( 'wpshop', 'emails', 'admin/test-dialog', array( 'test_to' => Emails::g()->get_test_address() ) ); ?>
