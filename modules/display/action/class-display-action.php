@@ -49,6 +49,26 @@ class Display_Action {
 
 		// Settings.
 		add_action( 'admin_post_wps_update_display_mode', array( $this, 'callback_update_display_mode' ) );
+
+		// Identity of the shop for the Dolibarr payment page (doliwpshop).
+		add_action( 'rest_api_init', array( $this, 'register_payment_style_route' ) );
+	}
+
+	/**
+	 * Route GET wpshop/v2/payment-style: name, logo and main color of the shop, read by
+	 * doliwpshop to prefill the style of the Dolibarr payment page. Authenticated with the
+	 * WPshop API key, like the other Dolibarr routes.
+	 *
+	 * @since 2.7.0
+	 */
+	public function register_payment_style_route() {
+		register_rest_route( 'wpshop/v2', '/payment-style', array(
+			'methods'             => array( 'GET' ),
+			'callback'            => array( Payment_Style::g(), 'rest_get_style' ),
+			'permission_callback' => function ( $request ) {
+				return \eoxia\Rest_Class::g()->check_cap( 'get', $request );
+			},
+		) );
 	}
 
 	/**
