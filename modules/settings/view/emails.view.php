@@ -4,9 +4,9 @@
  *
  * @package   WPshop
  * @author    Eoxia <technique@eoxia.com>
- * @copyright (c) 2011-2022 Eoxia <technique@eoxia.com>.
+ * @copyright (c) 2011-2026 Eoxia <technique@eoxia.com>.
  * @since     2.0.0
- * @version   2.0.0
+ * @version   2.7.0
  */
 
 namespace wpshop;
@@ -16,31 +16,158 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Documentation des variables utilisées dans la vue.
  *
- * @var array  $emails Le tableau contenant toutes les données des emails.
- * @var string $key    Un email.
- * @var array  $email  Le tableau contenant toutes les données d'un email.
+ * @var array  $definitions Emails (Emails::get_definitions()).
+ * @var array  $settings    Settings (Emails::get_settings()).
+ * @var array  $post_ids    Email key => template post ID.
+ * @var array  $sender      Sender used (name, email).
+ * @var string $shop_email  Shop address.
+ * @var string $color       Color used.
+ * @var string $logo_url    Logo used.
+ * @var string $test_to     Address of the test emails.
  */
-?>
 
-<table class="wpeo-table">
-	<thead>
-		<tr>
-			<th><?php esc_html_e( 'E-mail', 'wpshop' ); ?></th>
-			<th></th>
-		</tr>
-	</thead>
-	<tbody>
-		<?php if ( ! empty( $emails ) ) :
-			foreach ( $emails as $key => $email ) : ?>
+?>
+<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wps-emails-settings">
+	<input type="hidden" name="action" value="wps_update_emails_settings">
+	<?php wp_nonce_field( 'wps_update_emails_settings' ); ?>
+
+	<h2><?php esc_html_e( 'E-mails of the shop', 'wpshop' ); ?></h2>
+	<p class="description">
+		<?php
+		/* translators: %s: email address. */
+		echo esc_html( sprintf( __( 'Click an e-mail to edit its subject and text. The tests are sent to %s with a sample order.', 'wpshop' ), $test_to ) );
+		?>
+	</p>
+
+	<table class="widefat striped" style="margin-top:12px;">
+		<thead>
+			<tr>
+				<th style="width:70px;"><?php esc_html_e( 'Enabled', 'wpshop' ); ?></th>
+				<th><?php esc_html_e( 'E-mail', 'wpshop' ); ?></th>
+				<th><?php esc_html_e( 'Recipient', 'wpshop' ); ?></th>
+				<th><?php esc_html_e( 'Actions', 'wpshop' ); ?></th>
+			</tr>
+		</thead>
+		<tbody>
+			<?php foreach ( $definitions as $wps_key => $wps_definition ) : ?>
+				<?php
+				$wps_email    = $settings['emails'][ $wps_key ];
+				$wps_edit_url = ! empty( $post_ids[ $wps_key ] ) ? get_edit_post_link( $post_ids[ $wps_key ] ) : '';
+				$wps_field    = 'wps_emails[emails][' . $wps_key . ']';
+				?>
 				<tr>
-					<td><?php echo $email['title']; ?></td>
 					<td>
-						<a href="<?php echo admin_url( 'post.php?post=' . $email[$key] . '&action=edit' ); ?>" class="wpeo-button button-main">
-							<span><?php esc_html_e( 'Configure', 'wpshop' ); ?></span>
-						</a>
+						<label class="screen-reader-text" for="wps-email-<?php echo esc_attr( $wps_key ); ?>"><?php echo esc_html( $wps_definition['label'] ); ?></label>
+						<input type="checkbox" id="wps-email-<?php echo esc_attr( $wps_key ); ?>" name="<?php echo esc_attr( $wps_field ); ?>[enabled]" value="1" <?php checked( ! empty( $wps_email['enabled'] ) ); ?>>
+					</td>
+					<td>
+						<strong>
+							<?php if ( $wps_edit_url ) : ?>
+								<a href="<?php echo esc_url( $wps_edit_url ); ?>"><?php echo esc_html( $wps_definition['label'] ); ?></a>
+							<?php else : ?>
+								<?php echo esc_html( $wps_definition['label'] ); ?>
+							<?php endif; ?>
+						</strong>
+						<p class="description" style="margin:2px 0 0;"><?php echo esc_html( $wps_definition['description'] ); ?></p>
+						<?php if ( $wps_definition['attach_invoice'] ) : ?>
+							<label style="display:inline-block;margin-top:6px;">
+								<input type="checkbox" name="<?php echo esc_attr( $wps_field ); ?>[attach_invoice]" value="1" <?php checked( ! empty( $wps_email['attach_invoice'] ) ); ?>>
+								<?php esc_html_e( 'Attach the invoice PDF', 'wpshop' ); ?>
+							</label>
+						<?php endif; ?>
+					</td>
+					<td>
+						<?php if ( 'admin' === $wps_definition['recipient'] ) : ?>
+							<label class="screen-reader-text" for="wps-email-recipient-<?php echo esc_attr( $wps_key ); ?>"><?php esc_html_e( 'Recipients', 'wpshop' ); ?></label>
+							<input type="text" class="regular-text" style="max-width:260px;" id="wps-email-recipient-<?php echo esc_attr( $wps_key ); ?>" name="<?php echo esc_attr( $wps_field ); ?>[recipient]" value="<?php echo esc_attr( $wps_email['recipient'] ); ?>" placeholder="<?php echo esc_attr( $shop_email ); ?>">
+							<p class="description" style="margin:2px 0 0;"><?php esc_html_e( 'Shop. Several addresses: separate them with commas.', 'wpshop' ); ?></p>
+						<?php else : ?>
+							<?php esc_html_e( 'Customer', 'wpshop' ); ?>
+						<?php endif; ?>
+					</td>
+					<td>
+						<?php if ( $wps_edit_url ) : ?>
+							<a href="<?php echo esc_url( $wps_edit_url ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'wpshop' ); ?></a>
+						<?php endif; ?>
+						<a href="<?php echo esc_url( Emails::g()->get_preview_url( $wps_key ) ); ?>" target="_blank" class="button button-small"><?php esc_html_e( 'Preview', 'wpshop' ); ?></a>
+						<a href="<?php echo esc_url( Emails::g()->get_test_url( $wps_key, Emails::g()->get_settings_url() ) ); ?>" class="button button-small"><?php esc_html_e( 'Send a test', 'wpshop' ); ?></a>
 					</td>
 				</tr>
-			<?php endforeach;
-		endif; ?>
-	</tbody>
-</table>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+
+	<h2 style="margin-top:32px;"><?php esc_html_e( 'Sender and layout', 'wpshop' ); ?></h2>
+
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="wps-emails-sender-name"><?php esc_html_e( 'Sender name', 'wpshop' ); ?></label></th>
+			<td><input type="text" class="regular-text" id="wps-emails-sender-name" name="wps_emails[sender_name]" value="<?php echo esc_attr( $settings['sender_name'] ); ?>" placeholder="<?php echo esc_attr( $sender['name'] ); ?>"></td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="wps-emails-sender-email"><?php esc_html_e( 'Sender address', 'wpshop' ); ?></label></th>
+			<td>
+				<input type="email" class="regular-text" id="wps-emails-sender-email" name="wps_emails[sender_email]" value="<?php echo esc_attr( $settings['sender_email'] ); ?>" placeholder="<?php echo esc_attr( $shop_email ); ?>">
+				<p class="description"><?php esc_html_e( 'Empty: the shop e-mail of the General tab, else the site e-mail. Use an address of the site domain, or the e-mails may end up in spam.', 'wpshop' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Logo', 'wpshop' ); ?></th>
+			<td>
+				<div class="wps-emails-logo" style="display:flex;align-items:center;gap:12px;">
+					<img src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-height:48px;max-width:160px;<?php echo $logo_url ? '' : 'display:none;'; ?>">
+					<input type="hidden" name="wps_emails[logo_id]" value="<?php echo esc_attr( (int) $settings['logo_id'] ); ?>">
+					<button type="button" class="button wps-emails-logo-select"><?php esc_html_e( 'Choose a logo', 'wpshop' ); ?></button>
+					<button type="button" class="button-link wps-emails-logo-reset" <?php echo $settings['logo_id'] ? '' : 'hidden'; ?>><?php esc_html_e( 'Use the site logo', 'wpshop' ); ?></button>
+				</div>
+				<p class="description"><?php esc_html_e( 'By default, the site logo (or the site icon); without one, the shop name.', 'wpshop' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="wps-emails-color"><?php esc_html_e( 'Main color', 'wpshop' ); ?></label></th>
+			<td>
+				<input type="color" id="wps-emails-color" name="wps_emails[color]" value="<?php echo esc_attr( $color ); ?>">
+				<label style="margin-left:12px;">
+					<input type="checkbox" name="wps_emails[color_auto]" value="1" <?php checked( '' === $settings['color'] ); ?>>
+					<?php esc_html_e( 'Color of the theme', 'wpshop' ); ?>
+				</label>
+				<p class="description"><?php esc_html_e( 'Top border, links and buttons of the e-mails.', 'wpshop' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="wps-emails-footer"><?php esc_html_e( 'Footer', 'wpshop' ); ?></label></th>
+			<td>
+				<textarea class="large-text" rows="3" id="wps-emails-footer" name="wps_emails[footer]" placeholder="{shop_name} — {shop_url}"><?php echo esc_textarea( $settings['footer'] ); ?></textarea>
+				<p class="description"><?php esc_html_e( 'Shown under every e-mail: legal notice, address, phone... Variables {shop_name} and {shop_url} allowed.', 'wpshop' ); ?></p>
+			</td>
+		</tr>
+	</table>
+
+	<?php submit_button(); ?>
+</form>
+
+<script>
+( function () {
+	var box = document.querySelector( '.wps-emails-logo' );
+	if ( ! box || ! window.wp || ! wp.media ) {
+		return;
+	}
+	var input = box.querySelector( 'input' ), img = box.querySelector( 'img' ), reset = box.querySelector( '.wps-emails-logo-reset' ), frame;
+	box.querySelector( '.wps-emails-logo-select' ).addEventListener( 'click', function () {
+		frame = frame || wp.media( { library: { type: 'image' }, multiple: false } );
+		frame.off( 'select' ).on( 'select', function () {
+			var image = frame.state().get( 'selection' ).first().toJSON();
+			input.value = image.id;
+			img.src = ( image.sizes && image.sizes.medium ? image.sizes.medium : image ).url;
+			img.style.display = '';
+			reset.hidden = false;
+		} );
+		frame.open();
+	} );
+	reset.addEventListener( 'click', function () {
+		input.value = 0;
+		img.style.display = 'none';
+		reset.hidden = true;
+	} );
+} )();
+</script>

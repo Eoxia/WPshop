@@ -200,35 +200,9 @@ class Pages extends Singleton_Util {
 			update_option( 'wps_page_ids', $this->page_ids );
 		}
 
-		if ( ! empty( $this->page_state_titles_private ) ) {
-			foreach ( $this->page_state_titles_private as $key => $page_title ) {
-				$existing_page_id = ! empty( $this->page_ids[ $key ] ) ? (int) $this->page_ids[ $key ] : 0;
-				$existing_post    = $existing_page_id ? get_post( $existing_page_id ) : false;
-
-				if ( $existing_post && $existing_post->post_status !== 'trash' ) {
-					continue;
-				}
-
-				$page_id = wp_insert_post( array(
-					'post_title'  => __( $page_title, 'wpshop' ),
-					// Email templates: own post type, kept out of the Pages list.
-					'post_type'   => Emails::POST_TYPE,
-					'post_name'   => $key,
-					'post_status' => 'private',
-					'post_content' => __( $this->page_content_default[$key] ),
-				) );
-
-				if ( ! empty( $page_id ) && ! is_wp_error( $page_id ) ) {
-					$this->page_ids[ $key ] = $page_id;
-
-					LOG_Util::log( sprintf( 'Create the private page %s when activate plugin success', $page_title ), 'wpshop' );
-				} else {
-					LOG_Util::log( sprintf( 'Error create the private page %s when activate plugin', $page_title ), 'wpshop' );
-				}
-			}
-
-			update_option( 'wps_page_ids', $this->page_ids );
-		}
+		// Email templates (post type wps-email), with their translated default subject and text.
+		Emails::g()->create_email_posts();
+		$this->page_ids = get_option( 'wps_page_ids', $this->default_options );
 	}
 
 	public function create_connection_page() {
