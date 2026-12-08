@@ -3459,3 +3459,12 @@ msgstr "Le test utilise une commande d'exemple ; son objet commence par [Test]."
 
 msgid "Click an e-mail to edit its subject and text. The preview and the tests use a sample order."
 msgstr "Cliquez sur un e-mail pour modifier son objet et son texte. L'aperçu et les tests utilisent une commande d'exemple."
+
+msgid "Shop address"
+msgstr "Adresse de la boutique"
+
+msgid "Edit the recipients of \"%s\""
+msgstr "Modifier les destinataires de « %s »"
+
+msgid "Separate the addresses with commas. Empty: shop address."
+msgstr "Séparez les adresses par des virgules. Vide : adresse de la boutique."

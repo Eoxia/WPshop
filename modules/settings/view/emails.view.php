@@ -33,6 +33,16 @@ defined( 'ABSPATH' ) || exit;
 	.wps-emails-settings table.widefat .button-small { margin: 0 4px 4px 0; }
 	.wps-emails-settings input[type="text"],
 	.wps-emails-settings input[type="email"] { padding: 4px 8px; min-height: 32px; }
+	.wps-email-recipient-view { display: flex; align-items: flex-start; gap: 6px; }
+	.wps-email-recipient-list { display: flex; flex-direction: column; gap: 2px; word-break: break-all; }
+	.wps-email-recipient-list .description { font-size: 12px; }
+	.wps-emails-settings .wps-email-recipient-edit { color: #646970; text-decoration: none; line-height: 1; padding: 2px; border-radius: 2px; }
+	.wps-emails-settings .wps-email-recipient-edit:hover,
+	.wps-emails-settings .wps-email-recipient-edit:focus { color: #2271b1; }
+	.wps-email-recipient-edit .dashicons { font-size: 16px; width: 16px; height: 16px; }
+	.wps-email-recipient-form input[type="text"] { width: 100%; max-width: 280px; }
+	.wps-email-recipient-actions { display: inline-flex; gap: 4px; margin-top: 4px; vertical-align: top; }
+	.wps-emails-settings .wps-email-recipient-actions .button-small { margin: 0; }
 </style>
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wps-emails-settings">
 	<input type="hidden" name="action" value="wps_update_emails_settings">
@@ -82,9 +92,37 @@ defined( 'ABSPATH' ) || exit;
 					</td>
 					<td>
 						<?php if ( 'admin' === $wps_definition['recipient'] ) : ?>
-							<label class="screen-reader-text" for="wps-email-recipient-<?php echo esc_attr( $wps_key ); ?>"><?php esc_html_e( 'Recipients', 'wpshop' ); ?></label>
-							<input type="text" class="regular-text" style="max-width:260px;" id="wps-email-recipient-<?php echo esc_attr( $wps_key ); ?>" name="<?php echo esc_attr( $wps_field ); ?>[recipient]" value="<?php echo esc_attr( $wps_email['recipient'] ); ?>" placeholder="<?php echo esc_attr( $shop_email ); ?>">
-							<p class="description" style="margin:2px 0 0;"><?php esc_html_e( 'Shop. Several addresses: separate them with commas.', 'wpshop' ); ?></p>
+							<?php
+							$wps_recipients = array_filter( array_map( 'trim', explode( ',', (string) $wps_email['recipient'] ) ) );
+							$wps_input_id   = 'wps-email-recipient-' . $wps_key;
+							?>
+							<div class="wps-email-recipient">
+								<div class="wps-email-recipient-view">
+									<span class="wps-email-recipient-list">
+										<?php if ( $wps_recipients ) : ?>
+											<?php foreach ( $wps_recipients as $wps_recipient ) : ?>
+												<span><?php echo esc_html( $wps_recipient ); ?></span>
+											<?php endforeach; ?>
+										<?php else : ?>
+											<span><?php echo esc_html( $shop_email ); ?></span>
+											<span class="description"><?php esc_html_e( 'Shop address', 'wpshop' ); ?></span>
+										<?php endif; ?>
+									</span>
+									<button type="button" class="button-link wps-email-recipient-edit" aria-controls="<?php echo esc_attr( $wps_input_id ); ?>" aria-expanded="false">
+										<span class="dashicons dashicons-edit" aria-hidden="true"></span>
+										<span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: email label. */ __( 'Edit the recipients of "%s"', 'wpshop' ), $wps_definition['label'] ) ); ?></span>
+									</button>
+								</div>
+								<div class="wps-email-recipient-form" hidden>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $wps_input_id ); ?>"><?php esc_html_e( 'Recipients', 'wpshop' ); ?></label>
+									<input type="text" class="regular-text" id="<?php echo esc_attr( $wps_input_id ); ?>" name="<?php echo esc_attr( $wps_field ); ?>[recipient]" value="<?php echo esc_attr( $wps_email['recipient'] ); ?>" placeholder="<?php echo esc_attr( $shop_email ); ?>" data-initial="<?php echo esc_attr( $wps_email['recipient'] ); ?>">
+									<span class="wps-email-recipient-actions">
+										<button type="submit" class="button button-primary button-small"><?php esc_html_e( 'Save', 'wpshop' ); ?></button>
+										<button type="button" class="button button-small wps-email-recipient-cancel"><?php esc_html_e( 'Cancel', 'wpshop' ); ?></button>
+									</span>
+									<p class="description" style="margin:4px 0 0;"><?php esc_html_e( 'Separate the addresses with commas. Empty: shop address.', 'wpshop' ); ?></p>
+								</div>
+							</div>
 						<?php else : ?>
 							<?php esc_html_e( 'Customer', 'wpshop' ); ?>
 						<?php endif; ?>
@@ -155,6 +193,37 @@ defined( 'ABSPATH' ) || exit;
 <?php \eoxia\View_Util::exec( 'wpshop', 'emails', 'admin/test-dialog', array( 'test_to' => $test_to ) ); ?>
 
 <script>
+( function () {
+	document.querySelectorAll( '.wps-email-recipient' ).forEach( function ( box ) {
+		var view = box.querySelector( '.wps-email-recipient-view' ),
+			form = box.querySelector( '.wps-email-recipient-form' ),
+			edit = box.querySelector( '.wps-email-recipient-edit' ),
+			input = form.querySelector( 'input' );
+
+		function toggle( open ) {
+			view.hidden = open;
+			form.hidden = ! open;
+			edit.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			( open ? input : edit ).focus();
+		}
+
+		edit.addEventListener( 'click', function () {
+			toggle( true );
+		} );
+		form.querySelector( '.wps-email-recipient-cancel' ).addEventListener( 'click', function () {
+			input.value = input.dataset.initial;
+			toggle( false );
+		} );
+		input.addEventListener( 'keydown', function ( event ) {
+			if ( 'Escape' === event.key ) {
+				event.preventDefault();
+				input.value = input.dataset.initial;
+				toggle( false );
+			}
+		} );
+	} );
+} )();
+
 ( function () {
 	var box = document.querySelector( '.wps-emails-logo' );
 	if ( ! box || ! window.wp || ! wp.media ) {
