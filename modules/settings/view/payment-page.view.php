@@ -1,6 +1,6 @@
 <?php
 /**
- * Block "Payment page" of the ERP settings tab: state of the Dolibarr payment page of the
+ * Block "Payment page" of the Payments settings tab: state of the Dolibarr payment page of the
  * shop (doliwpshop) and links to change it in Dolibarr.
  *
  * @package   WPshop
@@ -16,19 +16,27 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Documentation des variables utilisées dans la vue.
  *
- * @var array $status State from Payment_Style::get_payment_page_status().
+ * @var bool  $dolibarr_active Whether Dolibarr is connected (ERP tab).
+ * @var array $status          State from Payment_Style::get_payment_page_status().
  */
 
 $badge = 'display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:12px;';
 ?>
 
-<div class="wps-payment-page-settings" style="margin-top:40px;max-width:760px;">
+<div class="wps-payment-page-settings" style="max-width:760px;">
 	<h2 style="margin-bottom:4px;"><?php esc_html_e( 'Payment page', 'wpshop' ); ?></h2>
 	<p class="description" style="margin-top:0;">
 		<?php esc_html_e( 'Customers pay their orders on the Dolibarr payment page. Its look is set in Dolibarr, in the DoliWPshop module, and only applies to the payments of this shop.', 'wpshop' ); ?>
 	</p>
 
-	<?php if ( empty( $status['available'] ) ) : ?>
+	<?php if ( empty( $dolibarr_active ) ) : ?>
+		<div class="notice notice-warning inline">
+			<p>
+				<?php esc_html_e( 'Connect Dolibarr in the ERP tab to see the state of the payment page.', 'wpshop' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wps-settings&tab=erp' ) ); ?>"><?php esc_html_e( 'Configure', 'wpshop' ); ?></a>
+			</p>
+		</div>
+	<?php elseif ( empty( $status['available'] ) ) : ?>
 		<div class="notice notice-warning inline">
 			<p><?php esc_html_e( 'The state of the payment page could not be read. Update the DoliWPshop module in Dolibarr to give the payment page the look of the shop.', 'wpshop' ); ?></p>
 		</div>

@@ -3519,3 +3519,6 @@ msgstr "Ouvre Dolibarr dans un nouvel onglet : vous devez y être connecté en a
 
 msgid "Preview the payment page"
 msgstr "Prévisualiser"
+
+msgid "Connect Dolibarr in the ERP tab to see the state of the payment page."
+msgstr "Connectez Dolibarr dans l'onglet ERP pour voir l'état de la page de paiement."

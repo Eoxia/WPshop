@@ -148,13 +148,23 @@ class Settings extends Singleton_Util {
 		View_Util::exec( 'wpshop', 'settings', 'erp', array(
 			'dolibarr_option' => $dolibarr_option,
 		) );
+	}
 
-		// Dolibarr payment page of the shop (doliwpshop): state and links to change it in Dolibarr.
-		if ( $this->dolibarr_is_active() ) {
-			View_Util::exec( 'wpshop', 'settings', 'payment-page', array(
-				'status' => Payment_Style::g()->get_payment_page_status(),
-			) );
-		}
+	/**
+	 * Displays the "Payments" tab: the Dolibarr payment page of the shop (doliwpshop), its state
+	 * and links to change it in Dolibarr. Payment methods can be added here later.
+	 *
+	 * @since 2.7.0
+	 *
+	 * @param string $section The section.
+	 */
+	public function display_payments( $section = '' ) {
+		$active = $this->dolibarr_is_active();
+
+		View_Util::exec( 'wpshop', 'settings', 'payment-page', array(
+			'dolibarr_active' => $active,
+			'status'          => $active ? Payment_Style::g()->get_payment_page_status() : array( 'available' => false ),
+		) );
 	}
 
 	/**
