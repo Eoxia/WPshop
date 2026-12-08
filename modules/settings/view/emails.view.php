@@ -25,8 +25,15 @@ defined( 'ABSPATH' ) || exit;
  * @var string $logo_url    Logo used.
  * @var string $test_to     Address of the test emails.
  */
-
 ?>
+<style>
+	/* The WPshop admin styles remove the WordPress table spacing. */
+	.wps-emails-settings table.widefat th,
+	.wps-emails-settings table.widefat td { padding: 12px 10px; vertical-align: top; }
+	.wps-emails-settings table.widefat .button-small { margin: 0 4px 4px 0; }
+	.wps-emails-settings input[type="text"],
+	.wps-emails-settings input[type="email"] { padding: 4px 8px; min-height: 32px; }
+</style>
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wps-emails-settings">
 	<input type="hidden" name="action" value="wps_update_emails_settings">
 	<?php wp_nonce_field( 'wps_update_emails_settings' ); ?>
@@ -89,7 +96,7 @@ defined( 'ABSPATH' ) || exit;
 						<?php if ( $wps_edit_url ) : ?>
 							<a href="<?php echo esc_url( $wps_edit_url ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'wpshop' ); ?></a>
 						<?php endif; ?>
-						<a href="<?php echo esc_url( Emails::g()->get_preview_url( $wps_key ) ); ?>" target="_blank" class="button button-small"><?php esc_html_e( 'Preview', 'wpshop' ); ?></a>
+						<a href="<?php echo esc_url( Emails::g()->get_preview_url( $wps_key ) ); ?>" target="_blank" class="button button-small"><?php esc_html_e( 'Preview the e-mail', 'wpshop' ); ?></a>
 						<a href="<?php echo esc_url( Emails::g()->get_test_url( $wps_key, Emails::g()->get_settings_url() ) ); ?>" class="button button-small"><?php esc_html_e( 'Send a test', 'wpshop' ); ?></a>
 					</td>
 				</tr>

@@ -3429,3 +3429,9 @@ msgstr "Pied de page"
 
 msgid "Shown under every e-mail: legal notice, address, phone... Variables {shop_name} and {shop_url} allowed."
 msgstr "Affiché sous chaque e-mail : mentions légales, adresse, téléphone… Variables {shop_name} et {shop_url} possibles."
+
+msgid "Invoice e-mail"
+msgstr "Envoi de la facture"
+
+msgid "Preview the e-mail"
+msgstr "Aperçu"

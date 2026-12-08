@@ -187,7 +187,7 @@ class Emails extends Singleton_Util {
 				) ),
 			),
 			'customer_invoice'         => array(
-				'label'          => __( 'Invoice', 'wpshop' ),
+				'label'          => __( 'Invoice e-mail', 'wpshop' ),
 				'description'    => __( 'Sent by hand from the order page, with the invoice PDF.', 'wpshop' ),
 				'recipient'      => 'customer',
 				'context'        => 'order',
