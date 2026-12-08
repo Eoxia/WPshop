@@ -47,7 +47,7 @@ defined( 'ABSPATH' ) || exit;
 
 			<?php if ( $atts['type'] == 'order' ) : ?>
 				<li><?php esc_html_e( 'Method of payment', 'wpshop' ); ?> :
-					<strong><?php echo esc_html( Payment::g()->get_payment_title( $object->data['payment_method'] ) ); ?></strong>
+					<strong><?php echo esc_html( ( class_exists( __NAMESPACE__ . '\\Payment' ) ? Payment::g()->get_payment_title( $object->data['payment_method'] ) : $object->data['payment_method'] ) ); ?></strong>
 				</li>
 			<?php endif; ?>
 		</ul>

@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
 					<li><span><?php esc_html_e('Phone', 'wpshop' ); ?></span> <?php esc_html_e('unknown', 'wpshop' ); ?></li>
 				<?php endif; ?>
 				<li><span><?php esc_html_e( 'Order status', 'wpshop' ); ?></span> <?php echo Doli_Statut::g()->display_status( $order ); ?></li>
-				<li><span><?php esc_html_e( 'Payment method', 'wpshop' ); ?></span> <?php echo esc_html( Payment::g()->get_payment_title( $order->data['payment_method'] ) ); ?></li>
+				<li><span><?php esc_html_e( 'Payment method', 'wpshop' ); ?></span> <?php echo esc_html( ( class_exists( __NAMESPACE__ . '\\Payment' ) ? Payment::g()->get_payment_title( $order->data['payment_method'] ) : $order->data['payment_method'] ) ); ?></li>
 			</ul>
 		</div>
 
