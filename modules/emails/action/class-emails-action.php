@@ -44,8 +44,8 @@ class Emails_Action {
 		add_action( 'admin_post_wps_email_test', array( $this, 'send_test' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_settings_scripts' ) );
 
-		// Order emails: watch the orders in Dolibarr.
-		add_filter( 'cron_schedules', array( $this, 'add_cron_schedule' ) ); // phpcs:ignore WordPress.WP.CronInterval
+		// Order emails: doliwpshop tells WordPress when an order changes; hourly check as a fallback.
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action( Email_Watcher::CRON_HOOK, array( Email_Watcher::g(), 'check_orders' ) );
 		add_action( 'init', array( $this, 'schedule_watcher' ), 20 );
 
@@ -327,26 +327,87 @@ class Emails_Action {
 	}
 
 	/**
-	 * Every 10 minutes, for the order emails.
+	 * Route called by doliwpshop when an order changes in Dolibarr (paid, shipped, closed,
+	 * canceled). Authenticated with the WPshop API key, like the other Dolibarr routes.
 	 *
-	 * @param array $schedules Schedules.
-	 *
-	 * @return array
+	 * @since 2.7.0
 	 */
-	public function add_cron_schedule( $schedules ) {
-		$schedules['wps_ten_minutes'] = array(
-			'interval' => 10 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Every 10 minutes', 'wpshop' ),
-		);
-
-		return $schedules;
+	public function register_routes() {
+		register_rest_route( 'wpshop/v2', '/order/notify', array(
+			'methods'             => array( 'POST' ),
+			'callback'            => array( $this, 'notify_order' ),
+			'permission_callback' => function ( $request ) {
+				return \eoxia\Rest_Class::g()->check_cap( 'get', $request );
+			},
+			'args'                => array(
+				'order_id' => array(
+					'required'          => true,
+					'type'              => 'integer',
+					'minimum'           => 1,
+					'sanitize_callback' => 'absint',
+				),
+			),
+		) );
 	}
 
 	/**
-	 * Schedules the order emails task when orders are watched.
+	 * An order changed in Dolibarr: the data sent is not trusted, the order is read again in
+	 * Dolibarr and the emails due are sent (once). Orders not placed on the shop are ignored.
+	 *
+	 * @since 2.7.0
+	 *
+	 * @param \WP_REST_Request $request Request (order_id: Dolibarr order ID).
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public function notify_order( $request ) {
+		$doli_id = (int) $request['order_id'];
+		$entry   = Email_Watcher::g()->get_entry( $doli_id );
+
+		if ( empty( $entry['watch'] ) ) {
+			return new \WP_REST_Response( array(
+				'order_id'  => $doli_id,
+				'processed' => false,
+				'reason'    => 'not_watched',
+			), 200 );
+		}
+
+		$doli_order = Request_Util::get( 'orders/' . $doli_id );
+
+		if ( ! is_object( $doli_order ) || empty( $doli_order->id ) ) {
+			return new \WP_REST_Response( array(
+				'order_id'  => $doli_id,
+				'processed' => false,
+				'reason'    => 'not_found',
+			), 404 );
+		}
+
+		$before = $entry['sent'];
+
+		Email_Watcher::g()->process( $doli_order );
+
+		$entry = Email_Watcher::g()->get_entry( $doli_id );
+
+		return new \WP_REST_Response( array(
+			'order_id'  => $doli_id,
+			'processed' => true,
+			'sent'      => array_keys( array_diff_key( $entry['sent'], $before ) ),
+		), 200 );
+	}
+
+	/**
+	 * Schedules the hourly check of the watched orders (fallback when Dolibarr could not
+	 * tell WordPress). Replaces the former 10 minutes schedule.
 	 */
 	public function schedule_watcher() {
-		if ( ! wp_next_scheduled( Email_Watcher::CRON_HOOK ) && Settings::g()->dolibarr_is_active() ) {
+		$schedule = wp_get_schedule( Email_Watcher::CRON_HOOK );
+
+		if ( $schedule && 'hourly' !== $schedule ) {
+			wp_clear_scheduled_hook( Email_Watcher::CRON_HOOK );
+			$schedule = false;
+		}
+
+		if ( ! $schedule && Settings::g()->dolibarr_is_active() ) {
 			Email_Watcher::g()->schedule();
 		}
 	}

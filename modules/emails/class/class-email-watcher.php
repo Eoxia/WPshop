@@ -19,9 +19,10 @@ defined( 'ABSPATH' ) || exit;
  * Email_Watcher Class.
  *
  * The payment, the shipment and the cancellation of an order happen in Dolibarr (online
- * payment page, shipments, order card), which does not tell WordPress. The orders placed on
- * the shop are therefore watched: a WP-Cron task reads them in Dolibarr and sends the
- * "Payment received", "Order shipped" and "Order canceled" emails once.
+ * payment page, shipments, order card). The orders placed on the shop are watched: doliwpshop
+ * calls the route wpshop/v2/order/notify when one changes, and an hourly WP-Cron task reads
+ * them in Dolibarr as a fallback. The "Payment received", "Order shipped" and "Order canceled"
+ * emails are sent once.
  */
 class Email_Watcher extends Singleton_Util {
 
@@ -187,6 +188,15 @@ class Email_Watcher extends Singleton_Util {
 			return;
 		}
 
+		// Dolibarr notification and hourly check at the same time: one of them sends.
+		$lock = 'wps_email_order_lock_' . $doli_id;
+
+		if ( get_transient( $lock ) ) {
+			return;
+		}
+
+		set_transient( $lock, 1, 2 * MINUTE_IN_SECONDS );
+
 		if ( -1 === $statut ) {
 			if ( empty( $entry['sent']['customer_canceled_order'] ) ) {
 				$this->send( 'customer_canceled_order', $doli_order );
@@ -213,6 +223,8 @@ class Email_Watcher extends Singleton_Util {
 		if ( $done || $expired ) {
 			$this->update_entry( $doli_id, array( 'watch' => false ) );
 		}
+
+		delete_transient( $lock );
 	}
 
 	/**
@@ -271,13 +283,13 @@ class Email_Watcher extends Singleton_Util {
 	}
 
 	/**
-	 * Schedules the task (every 10 minutes).
+	 * Schedules the fallback check (every hour).
 	 *
 	 * @since 2.7.0
 	 */
 	public function schedule() {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
-			wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'wps_ten_minutes', self::CRON_HOOK );
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', self::CRON_HOOK );
 		}
 	}
 }
