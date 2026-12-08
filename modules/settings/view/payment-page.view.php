@@ -99,7 +99,7 @@ $badge = 'display:inline-block;padding:2px 10px;border-radius:999px;font-weight:
 					</a>
 				<?php endif; ?>
 				<?php if ( $status['enabled'] && '' !== $status['preview_url'] ) : ?>
-					<a class="wpeo-button button-secondary" href="<?php echo esc_url( $status['preview_url'] ); ?>" target="_blank" rel="noopener noreferrer">
+					<a class="wpeo-button button-bordered button-main" style="background:transparent;" href="<?php echo esc_url( $status['preview_url'] ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Preview the payment page', 'wpshop' ); ?>
 					</a>
 				<?php endif; ?>
