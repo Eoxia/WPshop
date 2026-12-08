@@ -3468,3 +3468,57 @@ msgstr "Modifier les destinataires de « %s »"
 
 msgid "Separate the addresses with commas. Empty: shop address."
 msgstr "Séparez les adresses par des virgules. Vide : adresse de la boutique."
+
+msgid "Payment page"
+msgstr "Page de paiement"
+
+msgid "Customers pay their orders on the Dolibarr payment page. Its look is set in Dolibarr, in the DoliWPshop module, and only applies to the payments of this shop."
+msgstr "Les clients paient leurs commandes sur la page de paiement de Dolibarr. Son apparence se règle dans Dolibarr, dans le module DoliWPshop, et ne s'applique qu'aux paiements de cette boutique."
+
+msgid "The state of the payment page could not be read. Update the DoliWPshop module in Dolibarr to give the payment page the look of the shop."
+msgstr "L'état de la page de paiement n'a pas pu être lu. Mettez à jour le module DoliWPshop dans Dolibarr pour donner à la page de paiement l'apparence de la boutique."
+
+msgid "Shop style"
+msgstr "Modèle boutique"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Not applied yet"
+msgstr "Pas encore appliqué"
+
+msgid "Disable then enable the DoliWPshop module in Dolibarr so that the shop style applies."
+msgstr "Désactivez puis réactivez le module DoliWPshop dans Dolibarr pour que le modèle boutique s'applique."
+
+msgid "Disabled"
+msgstr "Désactivé"
+
+msgid "Customers see the standard Dolibarr payment page."
+msgstr "Les clients voient la page de paiement standard de Dolibarr."
+
+msgid "Displayed name"
+msgstr "Nom affiché"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "No"
+msgstr "Non"
+
+msgid "The payment links are not protected: the Dolibarr option PAYMENT_SECURITY_ACCEPT_ANY_TOKEN accepts any key. Remove this constant in Dolibarr."
+msgstr "Les liens de paiement ne sont pas protégés : l'option Dolibarr PAYMENT_SECURITY_ACCEPT_ANY_TOKEN accepte n'importe quelle clé. Supprimez cette constante dans Dolibarr."
+
+msgid "The payment links are not protected: no security key is set in Dolibarr (PAYMENT_SECURITY_TOKEN). Anyone can open the payment page of an order by guessing its reference. Set the key in the settings of the Stripe or PayPal module of Dolibarr."
+msgstr "Les liens de paiement ne sont pas protégés : aucune clé de sécurité n'est définie dans Dolibarr (PAYMENT_SECURITY_TOKEN). N'importe qui peut ouvrir la page de paiement d'une commande en devinant sa référence. Définissez la clé dans la configuration du module Stripe ou PayPal de Dolibarr."
+
+msgid "Customize in Dolibarr"
+msgstr "Personnaliser dans Dolibarr"
+
+msgid "Opens Dolibarr in a new tab: you need to be logged in there as an administrator."
+msgstr "Ouvre Dolibarr dans un nouvel onglet : vous devez y être connecté en administrateur."
+
+msgid "Preview the payment page"
+msgstr "Prévisualiser"
+
+msgid "Connect Dolibarr in the ERP tab to see the state of the payment page."
+msgstr "Connectez Dolibarr dans l'onglet ERP pour voir l'état de la page de paiement."
