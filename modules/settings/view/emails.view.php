@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 	.wps-emails-settings input[type="text"],
 	.wps-emails-settings input[type="email"] { padding: 4px 8px; min-height: 32px; }
 	.wps-email-recipient-view { display: flex; align-items: flex-start; gap: 6px; }
-	.wps-email-recipient-list { display: flex; flex-direction: column; gap: 2px; word-break: break-all; }
+	.wps-email-recipient-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 	.wps-email-recipient-list .description { font-size: 12px; }
 	.wps-emails-settings .wps-email-recipient-edit { color: #646970; text-decoration: none; line-height: 1; padding: 2px; border-radius: 2px; }
 	.wps-emails-settings .wps-email-recipient-edit:hover,
@@ -58,7 +58,7 @@ defined( 'ABSPATH' ) || exit;
 			<tr>
 				<th style="width:70px;"><?php esc_html_e( 'Enabled', 'wpshop' ); ?></th>
 				<th><?php esc_html_e( 'E-mail', 'wpshop' ); ?></th>
-				<th><?php esc_html_e( 'Recipient', 'wpshop' ); ?></th>
+				<th style="width:300px;"><?php esc_html_e( 'Recipient', 'wpshop' ); ?></th>
 				<th><?php esc_html_e( 'Actions', 'wpshop' ); ?></th>
 			</tr>
 		</thead>
