@@ -295,6 +295,7 @@ class Settings_Action {
 		}
 
 		update_option( 'wps_dolibarr', $dolibarr_option );
+		delete_transient( 'wps_payment_page_status' );
 
 		$test_result = Request_Util::test_erp_connection( $dolibarr_url, $actual_secret );
 		

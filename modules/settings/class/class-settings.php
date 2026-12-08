@@ -148,6 +148,13 @@ class Settings extends Singleton_Util {
 		View_Util::exec( 'wpshop', 'settings', 'erp', array(
 			'dolibarr_option' => $dolibarr_option,
 		) );
+
+		// Dolibarr payment page of the shop (doliwpshop): state and links to change it in Dolibarr.
+		if ( $this->dolibarr_is_active() ) {
+			View_Util::exec( 'wpshop', 'settings', 'payment-page', array(
+				'status' => Payment_Style::g()->get_payment_page_status(),
+			) );
+		}
 	}
 
 	/**

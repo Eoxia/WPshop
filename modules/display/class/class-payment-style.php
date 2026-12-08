@@ -258,6 +258,84 @@ class Payment_Style extends Singleton_Util {
 	public function rest_get_style() {
 		return new \WP_REST_Response( $this->get_style(), 200 );
 	}
+
+	/**
+	 * State of the Dolibarr payment page of the shop, for the ERP settings tab.
+	 *
+	 * Read from doliwpshop (route getPaymentPageStatus), kept one minute. Every value is
+	 * checked: the links must point to the Dolibarr set in the ERP settings.
+	 *
+	 * @since 2.7.0
+	 *
+	 * @return array available false when Dolibarr cannot answer (doliwpshop without the route,
+	 *               connection error); otherwise enabled, active, hook_active, logo, creditor,
+	 *               primary, security_ok, token_set, accept_any_token, settings_url, preview_url.
+	 */
+	public function get_payment_page_status() {
+		$cached = get_transient( 'wps_payment_page_status' );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+
+		$response = Request_Util::get( 'doliwpshop/getPaymentPageStatus' );
+		// A failure here is shown in the block itself, not as an ERP connection error.
+		delete_transient( 'wps_request_error' );
+
+		$status = array( 'available' => false );
+
+		if ( is_object( $response ) && isset( $response->enabled ) ) {
+			$security = isset( $response->security ) && is_object( $response->security ) ? $response->security : new \stdClass();
+			$colors   = isset( $response->colors ) && is_object( $response->colors ) ? $response->colors : new \stdClass();
+
+			$status = array(
+				'available'        => true,
+				'enabled'          => ! empty( $response->enabled ),
+				'active'           => ! empty( $response->active ),
+				'hook_active'      => ! empty( $response->hook_active ),
+				'logo'             => ! empty( $response->logo ),
+				'creditor'         => isset( $response->creditor ) && is_string( $response->creditor ) ? sanitize_text_field( $response->creditor ) : '',
+				'primary'          => isset( $colors->primary ) ? $this->normalize_hex( $colors->primary ) : '',
+				'security_ok'      => ! empty( $security->ok ),
+				'token_set'        => ! empty( $security->token_set ),
+				'accept_any_token' => ! empty( $security->accept_any_token ),
+				'settings_url'     => isset( $response->settings_url ) ? $this->dolibarr_url( $response->settings_url ) : '',
+				'preview_url'      => isset( $response->preview_url ) ? $this->dolibarr_url( $response->preview_url ) : '',
+			);
+		}
+
+		set_transient( 'wps_payment_page_status', $status, MINUTE_IN_SECONDS );
+
+		return $status;
+	}
+
+	/**
+	 * Keeps a URL only when it points to the Dolibarr of the ERP settings (same scheme, host and port).
+	 *
+	 * @since 2.7.0
+	 *
+	 * @param mixed $url URL sent by Dolibarr.
+	 *
+	 * @return string The URL, or empty.
+	 */
+	private function dolibarr_url( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return '';
+		}
+
+		$dolibarr_option = get_option( 'wps_dolibarr', Settings::g()->default_settings );
+		$dolibarr        = wp_parse_url( trim( (string) $dolibarr_option['dolibarr_url'] ) );
+		$target          = wp_parse_url( $url );
+
+		if ( empty( $dolibarr['host'] ) || empty( $target['host'] ) || empty( $target['scheme'] ) || ! in_array( strtolower( $target['scheme'] ), array( 'http', 'https' ), true ) ) {
+			return '';
+		}
+
+		$same = strtolower( $target['scheme'] ) === strtolower( isset( $dolibarr['scheme'] ) ? $dolibarr['scheme'] : '' )
+			&& strtolower( $target['host'] ) === strtolower( $dolibarr['host'] )
+			&& ( isset( $target['port'] ) ? $target['port'] : null ) === ( isset( $dolibarr['port'] ) ? $dolibarr['port'] : null );
+
+		return $same ? esc_url_raw( $url ) : '';
+	}
 }
 
 Payment_Style::g();
