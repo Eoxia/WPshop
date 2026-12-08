@@ -845,6 +845,9 @@ class Emails extends Singleton_Util {
 
 		$values = array_map( 'esc_html', $text );
 
+		// "34,90 €" kept on one line.
+		$values['{order_total}'] = str_replace( ' ', '&nbsp;', $values['{order_total}'] );
+
 		foreach ( array( '{shop_url}', '{account_url}', '{tracking_url}', '{reset_password_url}' ) as $url_variable ) {
 			$values[ $url_variable ] = esc_url( $text[ $url_variable ] );
 		}

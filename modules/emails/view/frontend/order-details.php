@@ -51,7 +51,7 @@ do_action( 'wps_email_before_order_table', $order, $context );
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;font-size:14px;">
 	<thead>
 		<tr>
-			<th align="left" colspan="2" style="padding:8px 0;border-bottom:2px solid #1e1e1e;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#1e1e1e;"><?php esc_html_e( 'Product', 'wpshop' ); ?></th>
+			<th align="left" style="padding:8px 0;border-bottom:2px solid #1e1e1e;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#1e1e1e;"><?php esc_html_e( 'Product', 'wpshop' ); ?></th>
 			<th align="center" style="padding:8px 0;border-bottom:2px solid #1e1e1e;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#1e1e1e;width:60px;"><?php esc_html_e( 'Qty', 'wpshop' ); ?></th>
 			<th align="right" style="padding:8px 0;border-bottom:2px solid #1e1e1e;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#1e1e1e;width:110px;"><?php esc_html_e( 'Total incl. tax', 'wpshop' ); ?></th>
 		</tr>
@@ -59,17 +59,21 @@ do_action( 'wps_email_before_order_table', $order, $context );
 	<tbody>
 		<?php foreach ( $order['lines'] as $wps_line ) : ?>
 			<tr>
-				<td class="wps-email-hide-mobile" style="<?php echo esc_attr( $wps_cell ); ?>width:56px;">
-					<?php if ( ! empty( $wps_line['image'] ) ) : ?>
-						<img src="<?php echo esc_url( $wps_line['image'] ); ?>" alt="" width="44" height="44" style="display:block;width:44px;height:44px;object-fit:cover;border-radius:4px;border:0;">
-					<?php endif; ?>
-				</td>
-				<td style="<?php echo esc_attr( $wps_cell ); ?>color:#1e1e1e;">
-					<?php if ( ! empty( $wps_line['url'] ) ) : ?>
-						<a href="<?php echo esc_url( $wps_line['url'] ); ?>" style="color:#1e1e1e;text-decoration:none;font-weight:600;"><?php echo esc_html( $wps_line['name'] ); ?></a>
-					<?php else : ?>
-						<strong><?php echo esc_html( $wps_line['name'] ); ?></strong>
-					<?php endif; ?>
+				<td style="<?php echo esc_attr( $wps_cell ); ?>color:#1e1e1e;padding-right:8px;">
+					<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>
+						<?php if ( ! empty( $wps_line['image'] ) ) : ?>
+							<td class="wps-email-hide-mobile" style="padding-right:12px;vertical-align:middle;">
+								<img src="<?php echo esc_url( $wps_line['image'] ); ?>" alt="" width="44" height="44" style="display:block;width:44px;height:44px;object-fit:cover;border-radius:4px;border:0;">
+							</td>
+						<?php endif; ?>
+						<td style="vertical-align:middle;font-size:14px;">
+							<?php if ( ! empty( $wps_line['url'] ) ) : ?>
+								<a href="<?php echo esc_url( $wps_line['url'] ); ?>" style="color:#1e1e1e;text-decoration:none;font-weight:600;"><?php echo esc_html( $wps_line['name'] ); ?></a>
+							<?php else : ?>
+								<strong><?php echo esc_html( $wps_line['name'] ); ?></strong>
+							<?php endif; ?>
+						</td>
+					</tr></table>
 				</td>
 				<td align="center" style="<?php echo esc_attr( $wps_cell ); ?>"><?php echo esc_html( (float) $wps_line['qty'] == (int) $wps_line['qty'] ? (int) $wps_line['qty'] : $wps_line['qty'] ); // phpcs:ignore Universal.Operators.StrictComparisons ?></td>
 				<td align="right" style="<?php echo esc_attr( $wps_cell ); ?>white-space:nowrap;"><?php echo esc_html( $wps_line['total_ttc_formatted'] ); ?></td>

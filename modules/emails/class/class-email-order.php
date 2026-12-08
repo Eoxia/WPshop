@@ -185,6 +185,12 @@ class Email_Order extends Singleton_Util {
 					$result[ $field ] = isset( $third_party->data[ $field ] ) && is_scalar( $third_party->data[ $field ] ) ? (string) $third_party->data[ $field ] : '';
 				}
 
+				// Some third parties hold the Dolibarr country ID instead of its name.
+				if ( is_numeric( $result['country'] ) ) {
+					$country           = get_from_id( (int) $result['country'] );
+					$result['country'] = ! empty( $country['label'] ) ? $country['label'] : '';
+				}
+
 				// Same e-mail as the existing order emails (third party "email" meta).
 				$meta_email = get_post_meta( $wp_id, 'email', true );
 				if ( ! $result['email'] && is_email( $meta_email ) ) {
