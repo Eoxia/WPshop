@@ -417,12 +417,9 @@ class Doli_Order_Action {
 			'langcode' => 'fr_FR',
 		) );
 
-		$current_user = wp_get_current_user();
-
-		Emails::g()->send_mail( $third_party->data['email'], 'customer_current_order', array(
-			'order'       => $doli_order,
-			'third_party' => $third_party->data,
-		) );
+		// "Order received" to the customer, "New order" to the shop; then the payment, shipment
+		// and cancellation in Dolibarr are watched for the next emails.
+		Email_Watcher::g()->order_created( $doli_order );
 
 		// translators: Create order 00001 for the third party Eoxia.
 		LOG_Util::log( sprintf( 'Create order %s for the third party %s', $doli_order->ref, $third_party->data['title'] ), 'wpshop2' );
@@ -445,42 +442,17 @@ class Doli_Order_Action {
 		$order       = Doli_Order::g()->get( array( 'schema' => true ), true );
 		$order       = Doli_Order::g()->doli_to_wp( $doli_order, $order, true );
 
-		//$third_party = Third_Party::g()->get( array( 'external_id' => $doli_order->socid ), true );
+		// Single GET: the linked invoice is attached to the email.
+		$full_order = Request_Util::get( 'orders/' . (int) $doli_order->id );
+		$full_order = ( is_object( $full_order ) && ! empty( $full_order->id ) ) ? $full_order : $doli_order;
 
-		global $wpdb;
-
-		$query = $wpdb->prepare( "
-			SELECT post_id FROM $wpdb->postmeta
-			WHERE meta_key = '_external_id'
-			AND meta_value = %d
-		", $doli_order->socid );
-
-		$post_id = $wpdb->get_var($query);
-
-		$third_party_email = get_post_meta( $post_id, 'email', true );
-
-		$order_file = Request_Util::get( 'documents/download?modulepart=order&original_file=' . $doli_order->ref . '/' . $doli_order->ref . '.pdf' );
-		$content = base64_decode( $order_file->content );
-
-		$dir       = wp_upload_dir();
-		$path      = $dir['basedir'] . '/orders';
-		$path_file = $path . '/' . $doli_order->ref . '.pdf';
-
-		$f = fopen( $path . '/' . $doli_order->ref . '.pdf', 'a+' );
-		fwrite( $f, $content );
-		fclose( $f );
-
-		Emails::g()->send_mail( $third_party_email, 'customer_paid_order', array(
-			'order_id'    => $doli_order->id,
-			'order'       => $doli_order,
-			//'third_party' => $third_party[0]->data,
-			'attachments' => array( $path_file ),
-		) );
+		if ( ! Email_Watcher::g()->was_sent( (int) $full_order->id, 'customer_paid_order' ) ) {
+			Email_Watcher::g()->send( 'customer_paid_order', $full_order );
+			Email_Watcher::g()->send( 'admin_paid_order', $full_order );
+		}
 
 		// translators: Update the order 00001 to billed.
 		LOG_Util::log( sprintf( 'Update the order %s to billed', $doli_order->ref ), 'wpshop2' );
-
-		unlink( $path_file );
 	}
 
 	/**
@@ -692,15 +664,11 @@ class Doli_Order_Action {
 		$order->data['tracking_link'] = $tracking_url;
 		update_post_meta( $order->data['id'], '_tracking_link', $tracking_url );
 
-		$third_party = Third_Party::g()->get( array( 'id' => $order->data['parent_id'] ), true );
-		$contact     = Contact::g()->get( array( 'id' => $order->data['author_id'] ), true );
-		Emails::g()->send_mail( $contact->data['email'], 'customer_delivered_order', array(
-			'order'       => $order,
-			'third_party' => $third_party,
-			'contact'     => $contact,
-		) );
+		$full_order = Request_Util::get( 'orders/' . (int) $order->data['external_id'] );
 
-		LOG_Util::log( sprintf( 'Send the delivered order email for %s to the email contact %s', $order->data['title'], $contact->data['email'] ), 'wpshop2' );
+		if ( is_object( $full_order ) && ! empty( $full_order->id ) ) {
+			Email_Watcher::g()->send( 'customer_delivered_order', $full_order, array( 'tracking_url' => $tracking_url ) );
+		}
 
 		ob_start();
 		View_Util::exec( 'wpshop', 'doli-order', 'metabox-shipment-tracking', array(

@@ -83,6 +83,16 @@ class WPshop extends Singleton_Util {
 			$db_version = '1.0.4';
 			update_option( 'wpshop2_database_version', $db_version );
 		}
+
+		if ( version_compare( $db_version, '1.0.5', '<' ) ) {
+			// Emails rework: new emails (canceled order, forgotten password, shop emails), and the
+			// default texts never customized (English, without the order) replaced by the new ones.
+			Emails::g()->create_email_posts();
+			Emails::g()->update_default_templates();
+
+			$db_version = '1.0.5';
+			update_option( 'wpshop2_database_version', $db_version );
+		}
 	}
 }
 

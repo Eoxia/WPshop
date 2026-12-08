@@ -410,6 +410,9 @@ class My_Account extends Singleton_Util {
 		// Regénérer le cookie de session pour éviter les problèmes de session.
 		wp_set_current_user( $user_id );
 		wp_set_auth_cookie( $user_id, true );
+
+		Emails::g()->send( 'customer_new_account', array( 'user' => get_userdata( $user_id ) ), array( 'to' => $email ) );
+
 		return new \WP_REST_Response( [
 			'success' => true,
 			'message' => __( 'Registration successful.', 'wpshop' ),

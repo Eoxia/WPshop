@@ -293,48 +293,26 @@ class Doli_Invoice_Action {
 		//$contact     = User::g()->get( array( 'id' => get_current_user_id() ), true );
 		//$third_party = Third_Party::g()->get( array( 'id' => $contact->data['third_party_id'] ), true );
 
-		global $wpdb;
-
-		$query = $wpdb->prepare( "
-			SELECT post_id FROM $wpdb->postmeta
-			WHERE meta_key = '_external_id'
-			AND meta_value = %d
-		", $doli_order->socid );
-
-		$post_id = $wpdb->get_var($query);
-
-		$third_party_email = get_post_meta( $post_id, 'email', true );
-
 		Request_Util::put( 'documents/builddoc', array(
 			'modulepart'   => 'invoice',
 			'original_file' => $doli_invoice->ref . '/' . $doli_invoice->ref . '.pdf',
 			'langcode' => 'fr_FR',
 		) );
 
-		$invoice_file = Request_Util::get( 'documents/download?modulepart=facture&original_file=' . $doli_invoice->ref . '/' . $doli_invoice->ref . '.pdf' );
-		$content      = base64_decode( $invoice_file->content );
+		// The "Payment received" email (Doli_Order_Action::set_to_billed()) attaches the invoice:
+		// send it here only when that one is disabled or does not attach it.
+		$email_settings = Emails::g()->get_settings();
+		$paid_email     = $email_settings['emails']['customer_paid_order'];
 
-		// @todo: Pourquoi déjà ?
-		$dir       = wp_upload_dir();
-		$path      = $dir['basedir'] . '/invoices';
-		$path_file = $path . '/' . $doli_invoice->ref . '.pdf';
+		if ( empty( $paid_email['enabled'] ) || empty( $paid_email['attach_invoice'] ) ) {
+			$full_order = Request_Util::get( 'orders/' . (int) $data['custom'] );
 
-		$f = fopen( $path . '/' . $doli_invoice->ref . '.pdf', 'a+' );
-		fwrite( $f, $content );
-		fclose( $f );
+			if ( is_object( $full_order ) && ! empty( $full_order->id ) ) {
+				Email_Watcher::g()->send( 'customer_invoice', $full_order, array( 'invoice_ref' => $doli_invoice->ref ) );
+			}
+		}
 
-		Emails::g()->send_mail( $third_party_email, 'customer_invoice', array(
-			'order'       => $order,
-			'invoice'     => $wp_invoice,
-			//'third_party' => $third_party[0]->data,
-			//'contact'     => $contact,
-			'attachments' => array( $path_file ),
-		) );
-
-		// // translators: Send the invoice 000001 to the email contact text@eoxia.com.
-		LOG_Util::log( sprintf( 'Send the invoice %s to the email contact %s', $wp_invoice->data['title'], $third_party_email ), 'wpshop2' );
-
-		unlink( $path_file );
+		LOG_Util::log( sprintf( 'Invoice %s created for the order %s', $doli_invoice->ref, $doli_order->ref ), 'wpshop2' );
 	}
 
 	/**

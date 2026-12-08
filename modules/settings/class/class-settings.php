@@ -119,34 +119,19 @@ class Settings extends Singleton_Util {
 	 * @param string $section La section.
 	 */
 	public function display_emails( $section = '' ) {
-		if ( ! empty( $section ) ) {
-			$email            = Emails::g()->emails[ $section ];
-			$path_to_template = Emails::g()->get_path( $email['filename_template'] );
-			$content          = file_get_contents( $path_to_template );
+		// Template posts of the emails added since the install.
+		Emails::g()->create_email_posts();
 
-			View_Util::exec( 'wpshop', 'settings', 'email-single', array(
-				'section'     => $section,
-				'email'       => $email,
-				'content'     => $content,
-			) );
-		} else {
-			$page_ids_options = get_option( 'wps_page_ids', Pages::g()->default_options );
-			if ( ! is_array( $page_ids_options ) ) {
-				$page_ids_options = Pages::g()->default_options;
-			}
-			$emails = Emails::g()->emails;
-
-			if ( ! empty( $emails ) ) {
-				foreach ( $emails as $key => $email ) {
-					$email[$key] = ! empty( $page_ids_options[$key] ) ? $page_ids_options[$key] : 0;
-					$emails[$key] = $email;
-				}
-			}
-
-			View_Util::exec( 'wpshop', 'settings', 'emails', array(
-				'emails' => $emails,
-			) );
-		}
+		View_Util::exec( 'wpshop', 'settings', 'emails', array(
+			'definitions' => Emails::g()->get_definitions(),
+			'settings'    => Emails::g()->get_settings(),
+			'post_ids'    => Emails::g()->get_email_post_ids(),
+			'sender'      => Emails::g()->get_sender(),
+			'shop_email'  => Emails::g()->get_shop_email(),
+			'color'       => Emails::g()->get_color(),
+			'logo_url'    => Emails::g()->get_logo_url(),
+			'test_to'     => Emails::g()->get_test_address(),
+		) );
 	}
 
 	/**

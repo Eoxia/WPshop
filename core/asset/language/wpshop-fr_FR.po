@@ -3087,3 +3087,384 @@ msgstr "Votre commande est enregistrée, mais le paiement en ligne n’a pas pu 
 
 msgid "your account"
 msgstr "votre compte"
+
+msgid "Sample product"
+msgstr "Produit exemple"
+
+msgid "Sent to the customer when their account is created (at checkout or on the login page)."
+msgstr "Envoyé au client à la création de son compte (pendant la commande ou sur la page de connexion)."
+
+msgid "Welcome to {shop_name}"
+msgstr "Bienvenue sur {shop_name}"
+
+msgid "Hello {customer_first_name},"
+msgstr "Bonjour {customer_first_name},"
+
+msgid "Your customer account on {shop_name} has been created. Your username is <strong>{customer_login}</strong>."
+msgstr "Votre compte client sur {shop_name} a bien été créé. Votre identifiant : <strong>{customer_login}</strong>."
+
+msgid "From your account, you can follow your orders, pay them and download your invoices: {account_link}."
+msgstr "Depuis votre compte, vous pouvez suivre vos commandes, les payer et télécharger vos factures : {account_link}."
+
+msgid "See you soon in our shop!"
+msgstr "À bientôt sur notre boutique !"
+
+msgid "Order received"
+msgstr "Commande reçue"
+
+msgid "Sent to the customer when they place an order, before the payment."
+msgstr "Envoyé au client quand il passe commande, avant le paiement."
+
+msgid "Your order {order_number} has been received"
+msgstr "Votre commande {order_number} a bien été reçue"
+
+msgid "Thank you for your order! We have recorded it under the number <strong>{order_number}</strong>."
+msgstr "Merci pour votre commande ! Nous l'avons enregistrée sous le numéro <strong>{order_number}</strong>."
+
+msgid "We will let you know as soon as your payment is received. If the payment did not go through, you can pay your order from {account_link}."
+msgstr "Nous vous préviendrons dès réception de votre paiement. Si le paiement n'a pas abouti, vous pouvez régler votre commande depuis {account_link}."
+
+msgid "Payment received"
+msgstr "Paiement reçu"
+
+msgid "Sent to the customer when the order is paid (payment recorded in Dolibarr)."
+msgstr "Envoyé au client quand la commande est payée (paiement enregistré dans Dolibarr)."
+
+msgid "Payment received for your order {order_number}"
+msgstr "Paiement reçu pour votre commande {order_number}"
+
+msgid "We have received your payment of <strong>{order_total}</strong> for the order {order_number}. Thank you!"
+msgstr "Nous avons bien reçu votre paiement de <strong>{order_total}</strong> pour la commande {order_number}. Merci !"
+
+msgid "We are preparing your order and will let you know when it is shipped. Your invoice is available in {account_link}."
+msgstr "Nous préparons votre commande et vous préviendrons de son expédition. Votre facture est disponible dans {account_link}."
+
+msgid "Order shipped"
+msgstr "Commande expédiée"
+
+msgid "Sent to the customer when the order is shipped (shipment or order closed in Dolibarr), with the tracking link if there is one."
+msgstr "Envoyé au client quand la commande est expédiée (expédition ou commande clôturée dans Dolibarr), avec le lien de suivi s'il existe."
+
+msgid "Your order {order_number} has been shipped"
+msgstr "Votre commande {order_number} a été expédiée"
+
+msgid "Good news: your order {order_number} has been shipped."
+msgstr "Bonne nouvelle : votre commande {order_number} a été expédiée."
+
+msgid "Thank you for your trust, see you soon in our shop!"
+msgstr "Merci de votre confiance, à bientôt sur notre boutique !"
+
+msgid "Order canceled"
+msgstr "Commande annulée"
+
+msgid "Sent to the customer when the order is canceled in Dolibarr."
+msgstr "Envoyé au client quand la commande est annulée dans Dolibarr."
+
+msgid "Your order {order_number} has been canceled"
+msgstr "Votre commande {order_number} a été annulée"
+
+msgid "Your order {order_number} of {order_date} has been canceled."
+msgstr "Votre commande {order_number} du {order_date} a été annulée."
+
+msgid "If you have any question, simply reply to this email."
+msgstr "Pour toute question, répondez simplement à cet e-mail."
+
+msgid "Sent by hand from the order page, with the invoice PDF."
+msgstr "Envoyé à la main depuis la page de la commande, avec la facture en PDF."
+
+msgid "Your invoice for the order {order_number}"
+msgstr "Votre facture pour la commande {order_number}"
+
+msgid "Please find attached the invoice {invoice_number} of your order {order_number}."
+msgstr "Veuillez trouver ci-joint la facture {invoice_number} de votre commande {order_number}."
+
+msgid "You can also find all your invoices in {account_link}."
+msgstr "Vous retrouvez aussi toutes vos factures dans {account_link}."
+
+msgid "Forgotten password"
+msgstr "Mot de passe oublié"
+
+msgid "Replaces the WordPress email sent to customers who ask for a new password (not to the site editors)."
+msgstr "Remplace l'e-mail de WordPress envoyé aux clients qui demandent un nouveau mot de passe (pas aux rédacteurs du site)."
+
+msgid "Reset your password on {shop_name}"
+msgstr "Réinitialisez votre mot de passe sur {shop_name}"
+
+msgid "Someone asked for a new password for the account <strong>{customer_login}</strong>. If it was not you, simply ignore this email: nothing will change."
+msgstr "Un nouveau mot de passe a été demandé pour le compte <strong>{customer_login}</strong>. Si ce n'est pas vous, ignorez simplement cet e-mail : rien ne changera."
+
+msgid "New order (shop)"
+msgstr "Nouvelle commande (boutique)"
+
+msgid "Sent to the shop when a customer places an order."
+msgstr "Envoyé à la boutique quand un client passe commande."
+
+msgid "[{shop_name}] New order {order_number} ({order_total})"
+msgstr "[{shop_name}] Nouvelle commande {order_number} ({order_total})"
+
+msgid "New order <strong>{order_number}</strong> from {customer_name} ({customer_email}), awaiting the online payment."
+msgstr "Nouvelle commande <strong>{order_number}</strong> de {customer_name} ({customer_email}), en attente du paiement en ligne."
+
+msgid "See the order in Dolibarr: {order_admin_link}"
+msgstr "Voir la commande dans Dolibarr : {order_admin_link}"
+
+msgid "Order paid (shop)"
+msgstr "Commande payée (boutique)"
+
+msgid "Sent to the shop when an order is paid: it can be prepared."
+msgstr "Envoyé à la boutique quand une commande est payée : elle peut être préparée."
+
+msgid "[{shop_name}] Order {order_number} paid ({order_total})"
+msgstr "[{shop_name}] Commande {order_number} payée ({order_total})"
+
+msgid "The order <strong>{order_number}</strong> from {customer_name} ({customer_email}) has been paid: it can be prepared."
+msgstr "La commande <strong>{order_number}</strong> de {customer_name} ({customer_email}) a été payée : elle peut être préparée."
+
+msgid "Name of the shop"
+msgstr "Nom de la boutique"
+
+msgid "Address of the shop"
+msgstr "Adresse du site de la boutique"
+
+msgid "Customer name"
+msgstr "Nom du client"
+
+msgid "Customer first name (or name)"
+msgstr "Prénom du client (ou son nom)"
+
+msgid "Customer email"
+msgstr "E-mail du client"
+
+msgid "Customer username"
+msgstr "Identifiant du client"
+
+msgid "Address of the customer account"
+msgstr "Adresse du compte client"
+
+msgid "Link \"your customer account\""
+msgstr "Lien « votre compte client »"
+
+msgid "Order number"
+msgstr "Numéro de commande"
+
+msgid "Order date"
+msgstr "Date de la commande"
+
+msgid "Order total incl. tax"
+msgstr "Total TTC de la commande"
+
+msgid "Order details: products, totals, address (added at the end when it is missing)"
+msgstr "Détail de la commande : produits, totaux, adresse (ajouté à la fin s'il manque)"
+
+msgid "Address of the parcel tracking"
+msgstr "Adresse du suivi du colis"
+
+msgid "Button \"Track my parcel\" (nothing without tracking)"
+msgstr "Bouton « Suivre mon colis » (rien sans suivi)"
+
+msgid "Invoice number"
+msgstr "Numéro de facture"
+
+msgid "Link to the order in Dolibarr (shop emails)"
+msgstr "Lien vers la commande dans Dolibarr (e-mails de la boutique)"
+
+msgid "Button \"Choose my password\" (account created at checkout)"
+msgstr "Bouton « Choisir mon mot de passe » (compte créé pendant la commande)"
+
+msgid "Button \"Choose a new password\""
+msgstr "Bouton « Choisir un nouveau mot de passe »"
+
+msgid "No valid recipient address."
+msgstr "Aucune adresse de destinataire valide."
+
+msgid "[Test] %s"
+msgstr "[Test] %s"
+
+msgid "your customer account"
+msgstr "votre compte client"
+
+msgid "Track my parcel"
+msgstr "Suivre mon colis"
+
+msgid "Choose a new password"
+msgstr "Choisir un nouveau mot de passe"
+
+msgid "Choose my password"
+msgstr "Choisir mon mot de passe"
+
+msgid "WPshop e-mail"
+msgstr "E-mail WPshop"
+
+msgid "Sorry, you are not allowed to do that."
+msgstr "Désolé, vous n'avez pas l'autorisation de faire cela."
+
+msgid "Unknown e-mail."
+msgstr "E-mail inconnu."
+
+msgid "Test e-mail sent to %s."
+msgstr "E-mail de test envoyé à %s."
+
+msgid "The test e-mail could not be sent: %s"
+msgstr "L'e-mail de test n'a pas pu être envoyé : %s"
+
+msgid "unknown error, check the e-mail sending of the site."
+msgstr "erreur inconnue, vérifiez l'envoi des e-mails du site."
+
+msgid "Your options has been successfully saved"
+msgstr "Vos réglages ont bien été enregistrés"
+
+msgid "Every 10 minutes"
+msgstr "Toutes les 10 minutes"
+
+msgid "The e-mail could not be sent: order or e-mail not found."
+msgstr "L'e-mail n'a pas pu être envoyé : commande ou e-mail introuvable."
+
+msgid "E-mail \"%1$s\" sent for the order %2$s."
+msgstr "E-mail « %1$s » envoyé pour la commande %2$s."
+
+msgid "The e-mail could not be sent: %s"
+msgstr "L'e-mail n'a pas pu être envoyé : %s"
+
+msgid "The title of the e-mail is its subject. Variables are replaced when the e-mail is sent:"
+msgstr "Le titre de l'e-mail est son objet. Les variables sont remplacées à l'envoi :"
+
+msgid "Save your changes before the preview or the test."
+msgstr "Enregistrez vos modifications avant l'aperçu ou le test."
+
+msgid "Send me a test"
+msgstr "M'envoyer un test"
+
+msgid "%1$s, sent on %2$s"
+msgstr "%1$s, envoyé le %2$s"
+
+msgid "No e-mail sent for this order from this site yet."
+msgstr "Aucun e-mail envoyé pour cette commande depuis ce site pour l'instant."
+
+msgid "E-mail to send"
+msgstr "E-mail à envoyer"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Order %s"
+msgstr "Commande %s"
+
+msgid "Qty"
+msgstr "Qté"
+
+msgid "Total incl. tax"
+msgstr "Total TTC"
+
+msgid "Total excl. tax"
+msgstr "Total HT"
+
+msgid "VAT %s %%"
+msgstr "TVA %s %%"
+
+msgid "Billing address"
+msgstr "Adresse de facturation"
+
+msgid "E-mails of the shop"
+msgstr "E-mails de la boutique"
+
+msgid "Click an e-mail to edit its subject and text. The tests are sent to %s with a sample order."
+msgstr "Cliquez sur un e-mail pour modifier son objet et son texte. Les tests sont envoyés à %s avec une commande d'exemple."
+
+msgid "Enabled"
+msgstr "Activé"
+
+msgid "Recipient"
+msgstr "Destinataire"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Attach the invoice PDF"
+msgstr "Joindre la facture en PDF"
+
+msgid "Recipients"
+msgstr "Destinataires"
+
+msgid "Shop. Several addresses: separate them with commas."
+msgstr "Boutique. Plusieurs adresses : séparez-les par des virgules."
+
+msgid "Send a test"
+msgstr "Envoyer un test"
+
+msgid "Sender and layout"
+msgstr "Expéditeur et mise en page"
+
+msgid "Sender name"
+msgstr "Nom de l'expéditeur"
+
+msgid "Sender address"
+msgstr "Adresse de l'expéditeur"
+
+msgid "Empty: the shop e-mail of the General tab, else the site e-mail. Use an address of the site domain, or the e-mails may end up in spam."
+msgstr "Vide : l'e-mail de la boutique de l'onglet Général, sinon l'e-mail du site. Utilisez une adresse du domaine du site, sinon les e-mails risquent d'arriver en spam."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Choose a logo"
+msgstr "Choisir un logo"
+
+msgid "Use the site logo"
+msgstr "Utiliser le logo du site"
+
+msgid "By default, the site logo (or the site icon); without one, the shop name."
+msgstr "Par défaut, le logo du site (ou son icône) ; à défaut, le nom de la boutique."
+
+msgid "Main color"
+msgstr "Couleur principale"
+
+msgid "Color of the theme"
+msgstr "Couleur du thème"
+
+msgid "Top border, links and buttons of the e-mails."
+msgstr "Bordure du haut, liens et boutons des e-mails."
+
+msgid "Footer"
+msgstr "Pied de page"
+
+msgid "Shown under every e-mail: legal notice, address, phone... Variables {shop_name} and {shop_url} allowed."
+msgstr "Affiché sous chaque e-mail : mentions légales, adresse, téléphone… Variables {shop_name} et {shop_url} possibles."
+
+msgid "Invoice e-mail"
+msgstr "Envoi de la facture"
+
+msgid "Preview the e-mail"
+msgstr "Aperçu"
+
+msgid "Tracking number of the Dolibarr shipment"
+msgstr "Numéro de suivi de l'expédition Dolibarr"
+
+msgid "Tracking address (carrier of the Dolibarr shipment)"
+msgstr "Adresse de suivi (transporteur de l'expédition Dolibarr)"
+
+msgid "Button \"Track my parcel\", or the tracking number when the carrier has no tracking address (nothing without tracking)"
+msgstr "Bouton « Suivre mon colis », ou le numéro de suivi si le transporteur n'a pas d'adresse de suivi (rien sans suivi)"
+
+msgid "Parcel tracking number: %s"
+msgstr "Numéro de suivi du colis : %s"
+
+msgid "The test e-mail could not be sent: invalid e-mail address."
+msgstr "L'e-mail de test n'a pas pu être envoyé : adresse e-mail invalide."
+
+msgid "Send the test to"
+msgstr "Envoyer le test à"
+
+msgid "The test uses a sample order; its subject starts with [Test]."
+msgstr "Le test utilise une commande d'exemple ; son objet commence par [Test]."
+
+msgid "Click an e-mail to edit its subject and text. The preview and the tests use a sample order."
+msgstr "Cliquez sur un e-mail pour modifier son objet et son texte. L'aperçu et les tests utilisent une commande d'exemple."
+
+msgid "Shop address"
+msgstr "Adresse de la boutique"
+
+msgid "Edit the recipients of \"%s\""
+msgstr "Modifier les destinataires de « %s »"
+
+msgid "Separate the addresses with commas. Empty: shop address."
+msgstr "Séparez les adresses par des virgules. Vide : adresse de la boutique."

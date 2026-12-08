@@ -299,12 +299,15 @@ class Checkout_Action {
 
 				$user = wp_signon( $signon_data, is_ssl() );
 
-				$key = get_password_reset_key( $user );
+				// The password was generated: the customer chooses theirs from the email.
+				$key       = ! is_wp_error( $user ) ? get_password_reset_key( $user ) : '';
+				$track_url = ( $key && ! is_wp_error( $key ) ) ? network_site_url( 'wp-login.php?action=rp&key=' . $key . '&login=' . rawurlencode( $posted_data['contact']['login'] ), 'login' ) : '';
 
-				$trackcode = get_user_meta( $contact->data['id'], 'p_user_registration_code', true );
-				$track_url = get_option( 'siteurl' ) . '/wp-login.php?action=rp&key=' . $key . '&login=' . $posted_data['contact']['login'];
-
-				Emails::g()->send_mail( $posted_data['contact']['email'], 'customer_new_account', array_merge( $posted_data, array( 'url' => $track_url ) ) );
+				Emails::g()->send( 'customer_new_account', array(
+					'contact'          => array_diff_key( $posted_data['contact'], array( 'password' => true ) ),
+					'third_party'      => $posted_data['third_party'],
+					'set_password_url' => $track_url,
+				), array( 'to' => $posted_data['contact']['email'] ) );
 
 				// translators: Checkout: Create new third party and contact {json_data}.
 				LOG_Util::log( sprintf( 'Checkout: Create new third party and contact %s', json_encode( $posted_data ) ), 'wpshop2' );
