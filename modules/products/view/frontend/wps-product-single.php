@@ -55,5 +55,5 @@ defined( 'ABSPATH' ) || exit;
 	<h2><?php esc_html_e( 'Similar products', 'wpshop' ); ?></h2>
 
 	<?php
-	do_shortcode( '[wps_product ids=' . implode( $product->data['similar_products_id'], ',' ) . ']');
+	do_shortcode( '[wps_product ids=' . implode( ',', $product->data['similar_products_id'] ) . ']');
 endif; ?>
