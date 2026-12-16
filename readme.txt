@@ -5,7 +5,7 @@ Donate link: https://www.wpshop.fr/
 Requires at least: 4.4
 Tested up to: 6.8
 Requires PHP: 7.4.33
-Stable tag: 2.6.2
+Stable tag: 2.6.3
 License: GPLv3 or later
 License URI: https://spdx.org/licenses/GPL-3.0-or-later.html
 
@@ -64,6 +64,10 @@ Il n'est pas possible de migrer les données vers la version WPShop 2.X.X.
 9. Check-Out
 
 == Changelog ==
+
+= Version 2.6.3 =
+
+* Fix - Fatal error under PHP 8 on the page of a product that has similar products (#359).
 
 = Version 2.6.2 =
 
