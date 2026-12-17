@@ -130,7 +130,7 @@
     -webkit-transform: translate(-50%, -50%) scale3d(1, 1, 1);
             transform: translate(-50%, -50%) scale3d(1, 1, 1); } }
 
-.media, .wpeo-media {
+span.media, .wpeo-media {
   display: block;
   width: 50px;
   min-width: 50px;
@@ -142,18 +142,18 @@
   -o-transition: all 0.2s ease-out;
   transition: all 0.2s ease-out; }
 
-.media .default-icon-container, .wpeo-media .default-icon-container {
+span.media .default-icon-container, .wpeo-media .default-icon-container {
   width: 100%;
   line-height: 50px;
   text-align: center; }
 
-.media .default-icon-container .svg-inline--fa, .wpeo-media .default-icon-container .svg-inline--fa {
+span.media .default-icon-container .svg-inline--fa, .wpeo-media .default-icon-container .svg-inline--fa {
   color: rgba(0, 0, 0, 0.4);
   line-height: 50px;
   font-weight: 400;
   font-size: 16px; }
 
-.media .button-add, .wpeo-media .button-add {
+span.media .button-add, .wpeo-media .button-add {
   position: absolute;
   display: inline-block;
   pointer-events: none;
@@ -161,7 +161,7 @@
   -o-transition: all 0.2s ease-out;
   transition: all 0.2s ease-out; }
 
-.media:not(.no-file) .button-add, .wpeo-media:not(.no-file) .button-add {
+span.media:not(.no-file) .button-add, .wpeo-media:not(.no-file) .button-add {
   opacity: 0;
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";
   left: 50%;
@@ -172,17 +172,17 @@
           transform: translate(-50%, -50%);
   color: #fff; }
 
-.media.no-file .button-add, .wpeo-media.no-file .button-add {
+span.media.no-file .button-add, .wpeo-media.no-file .button-add {
   opacity: 1;
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=100)";
   top: 10px;
   right: 10px;
   color: rgba(0, 0, 0, 0.2); }
 
-.media:hover, .wpeo-media:hover {
+span.media:hover, .wpeo-media:hover {
   cursor: pointer; }
 
-.media:hover .button-add, .wpeo-media:hover .button-add {
+span.media:hover .button-add, .wpeo-media:hover .button-add {
   -webkit-animation-fill-mode: both;
        -o-animation-fill-mode: both;
           animation-fill-mode: both;
@@ -192,33 +192,33 @@
   opacity: 1;
   -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=100)"; }
 
-.media:hover:not(.no-file) .button-add, .wpeo-media:hover:not(.no-file) .button-add {
+span.media:hover:not(.no-file) .button-add, .wpeo-media:hover:not(.no-file) .button-add {
   -webkit-animation-name: fileAdd;
        -o-animation-name: fileAdd;
           animation-name: fileAdd; }
 
-.media:hover.no-file .button-add, .wpeo-media:hover.no-file .button-add {
+span.media:hover.no-file .button-add, .wpeo-media:hover.no-file .button-add {
   -webkit-animation-name: noFileAdd;
        -o-animation-name: noFileAdd;
           animation-name: noFileAdd; }
 
-.media img, .wpeo-media img {
+span.media img, .wpeo-media img {
   width: 100%;
   height: auto; }
 
-.media[data-mode="view"].no-file, .wpeo-media[data-mode="view"].no-file {
+span.media[data-mode="view"].no-file, .wpeo-media[data-mode="view"].no-file {
   pointer-events: none; }
 
-.media[data-mode="view"].no-file:hover, .wpeo-media[data-mode="view"].no-file:hover {
+span.media[data-mode="view"].no-file:hover, .wpeo-media[data-mode="view"].no-file:hover {
   cursor: auto; }
 
-.media[data-mode="view"] .button-add, .wpeo-media[data-mode="view"] .button-add {
+span.media[data-mode="view"] .button-add, .wpeo-media[data-mode="view"] .button-add {
   display: none; }
 
-.media:not(.no-file) .document, .wpeo-media:not(.no-file) .document {
+span.media:not(.no-file) .document, .wpeo-media:not(.no-file) .document {
   background: #0d8aff; }
 
-.media:not(.no-file) .document .svg-inline--fa, .wpeo-media:not(.no-file) .document .svg-inline--fa {
+span.media:not(.no-file) .document .svg-inline--fa, .wpeo-media:not(.no-file) .document .svg-inline--fa {
   color: #fff !important; }
 
 .wpeo-gallery .modal-container {

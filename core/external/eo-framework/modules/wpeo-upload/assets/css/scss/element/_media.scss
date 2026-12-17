@@ -5,7 +5,7 @@
 
 --------------------------------------------------------------*/
 
-.media, .wpeo-media {
+span.media, .wpeo-media {
 	display: block;
 	width: 50px;
 	min-width: 50px;
@@ -70,7 +70,7 @@
 }
 
 /** Mode lecture seulement */
-.media, .wpeo-media {
+span.media, .wpeo-media {
 	&[data-mode="view"] {
 		&.no-file {
 			pointer-events: none;
@@ -86,7 +86,7 @@
 }
 
 /* Document */
-.media, .wpeo-media {
+span.media, .wpeo-media {
 	&:not(.no-file) .document {
 		background: $color__blue;
 		.svg-inline--fa {
