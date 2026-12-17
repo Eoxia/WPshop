@@ -52,7 +52,7 @@ window.eoxiaJS.upload.init = function() {
  * @version 1.0.0
  */
 window.eoxiaJS.upload.event = function() {
-	jQuery( document ).on( 'click', '.media:not(.loading), .upload:not(.loading)', window.eoxiaJS.upload.openPopup );
+	jQuery( document ).on( 'click', 'span.media:not(.loading), .upload:not(.loading)', window.eoxiaJS.upload.openPopup );
 	jQuery( document ).on( 'click', '.media-modal-content, .media-toolbar, .media-modal-close, .media-button-insert', function( event ) { event.stopPropagation(); } );
 };
 
