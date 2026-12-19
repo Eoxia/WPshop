@@ -51,6 +51,7 @@ class WPshop_Action {
 		add_action('admin_head', array( $this, 'callback_admin_head' ), 1 );
 
 		add_action( 'wp_ajax_check_erp_statut', array( $this, 'check_erp_statut' ) );
+		add_action( 'wp_ajax_wps_dismiss_erp_notice', array( $this, 'dismiss_erp_notice' ) );
 
 		add_action( 'admin_init', array( $this, 'redirect_to' ) );
 	}
@@ -297,6 +298,14 @@ class WPshop_Action {
 	public function check_erp_statut() {
 		check_ajax_referer( 'check_erp_statut' );
 
+		if ( get_user_meta( get_current_user_id(), '_wps_hide_erp_notice', true ) ) {
+			wp_send_json_success( array(
+				'connected' => false,
+				'statut'    => false,
+				'view'      => '',
+			) );
+		}
+
 		$statut          = false;
 		$dolibarr_option = get_option( 'wps_dolibarr', Settings::g()->default_settings );
 
@@ -330,14 +339,30 @@ class WPshop_Action {
 	}
 
 	/**
+	 * Masque définitivement la notice d'erreur ERP pour l'utilisateur courant.
+	 *
+	 * @since 2.6.3
+	 */
+	public function dismiss_erp_notice() {
+		check_ajax_referer( 'wps_dismiss_erp_notice' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error();
+		}
+
+		update_user_meta( get_current_user_id(), '_wps_hide_erp_notice', 1 );
+		wp_send_json_success();
+	}
+
+	/**
 	 * Permet de rediriger l'utilisateur Client/Abonné vers la page de gestion de compte.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 */
 	public function redirect_to() {
-
-		$current_user = current_user_can( 'subscriber' );
+		$user         = wp_get_current_user();
+		$current_user = ! is_super_admin() && in_array( 'subscriber', (array) $user->roles, true ) && ! current_user_can( 'edit_posts' );
 
 		if ( $current_user ) {
 			$_pos  = strlen($_SERVER['REQUEST_URI']) - strlen('/wp-admin/');
