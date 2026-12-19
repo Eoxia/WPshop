@@ -45,22 +45,27 @@ window.eoxiaJS.wpshop.init = function() {
 		} );
 	}
 
-	var data = {
-		action: 'check_erp_statut',
-		_wpnonce: scriptParams.check_erp_statut_nonce
-	};
+	var isErpNoticeDismissed = false;
+	try {
+		isErpNoticeDismissed = ( '1' === sessionStorage.getItem( 'wps_erp_notice_dismissed' ) ) && window.location.search.indexOf( 'page=wps-settings' ) === -1;
+	} catch ( e ) {}
 
-	jQuery.post( ajaxurl, data, function( response ) {
-		if ( ! response.data.statut && response.data.view ) {
-			if ( jQuery( 'body' ).hasClass( 'wp-admin' ) ) {
+	if ( ! isErpNoticeDismissed && jQuery( 'body' ).hasClass( 'wp-admin' ) ) {
+		var data = {
+			action: 'check_erp_statut',
+			_wpnonce: scriptParams.check_erp_statut_nonce
+		};
+
+		jQuery.post( ajaxurl, data, function( response ) {
+			if ( ! response.data.statut && response.data.view ) {
 				if ( jQuery( '.wrap' ).length ) {
 					jQuery( '.wrap' ).first().before( response.data.view );
 				} else {
 					jQuery( '#wpbody-content' ).prepend( response.data.view );
 				}
 			}
-		}
-	} );
+		} );
+	}
 };
 
 /**
