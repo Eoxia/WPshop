@@ -336,8 +336,8 @@ class WPshop_Action {
 	 * @version 2.0.0
 	 */
 	public function redirect_to() {
-
-		$current_user = current_user_can( 'subscriber' );
+		$user         = wp_get_current_user();
+		$current_user = ! is_super_admin() && in_array( 'subscriber', (array) $user->roles, true ) && ! current_user_can( 'edit_posts' );
 
 		if ( $current_user ) {
 			$_pos  = strlen($_SERVER['REQUEST_URI']) - strlen('/wp-admin/');
