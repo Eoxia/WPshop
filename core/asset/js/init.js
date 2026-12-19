@@ -76,6 +76,24 @@ window.eoxiaJS.wpshop.init = function() {
  */
 window.eoxiaJS.wpshop.event = function() {
 	jQuery( document ).on( 'click', '.wpeo-notification .notification-close', window.eoxiaJS.wpshop.close );
+	jQuery( document ).on( 'change', '.wps-erp-never-remind', function() {
+		var $checkbox = jQuery( this );
+		if ( ! $checkbox.is( ':checked' ) ) {
+			return;
+		}
+		var $notice = $checkbox.closest( '.wps-erp-notice' );
+		jQuery.post( ajaxurl, {
+			action: 'wps_dismiss_erp_notice',
+			_wpnonce: $checkbox.data( 'nonce' )
+		}, function() {
+			$notice.fadeOut( 150, function() {
+				jQuery( this ).remove();
+			} );
+			try {
+				sessionStorage.setItem( 'wps_erp_notice_dismissed', '1' );
+			} catch ( e ) {}
+		} );
+	} );
 };
 
 /**

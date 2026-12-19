@@ -29,7 +29,11 @@ defined( 'ABSPATH' ) || exit; ?>
 			</details>
 		<?php endif; ?>
 	</div>
-	<div style="display:flex;align-items:center;gap:10px;">
+	<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+		<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#50575e;cursor:pointer;">
+			<input type="checkbox" class="wps-erp-never-remind" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wps_dismiss_erp_notice' ) ); ?>" />
+			<?php esc_html_e( 'Ne plus rappeler', 'wpshop' ); ?>
+		</label>
 		<a href="<?php echo esc_url( admin_url( 'admin.php?page=wps-settings&tab=erp' ) ); ?>" class="button button-small button-primary">
 			<?php esc_html_e( 'Configure ERP', 'wpshop' ); ?>
 		</a>
