@@ -3,7 +3,7 @@ Contributors: Eoxia
 Tags: boutique, catalog, catalogue, commerce, e-commerce, ecommerce, m-commerce, mcommerce, produits,  shop, shopping cart, wp shop, wordpress ecommerce, wordpress shop, WPShop, wp-shop, french payment gateway, 
 Donate link: https://www.wpshop.fr/
 Requires at least: 4.4
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4.33
 Stable tag: 2.6.3
 License: GPLv3 or later
